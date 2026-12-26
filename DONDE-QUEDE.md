@@ -1,19 +1,24 @@
 # Swole: dónde quedó
-Actualizado el 25/12/2026. Si hacés un cambio, actualizá esta hoja en la misma vuelta. Las reglas están en `CLAUDE.md` y el detalle por versión en `PLAN.md`.
+Actualizado el 26/12/2026. Si hacés un cambio, actualizá esta hoja en la misma vuelta. Las reglas están en `CLAUDE.md` y el detalle por versión en `PLAN.md`.
 
 ## Hoy
-- **Publicada:** v125 en https://laburodigital.github.io/swole/ (25/12/2026, con el OK de Juan: "Sí, publicala"). Incluye la v123 y la v124. No hay nada a medias.
+- **Publicada:** v126 en https://swole-app.github.io/swole/, desde el repo swole-app/swole (26/12/2026, con el OK de Juan: "Hoy, arreglá el nombre").
+- **Mudanza a medias:** la página vieja, https://laburodigital.github.io/swole/, sigue prendida en la v125 (repo LaburoDigital/swole) y no se apaga. Falta que Juan cambie las direcciones en Supabase: hasta entonces "Me olvidé la contraseña" lleva a la vieja. Pasos en `docs/mudanza.md`.
 - **Muñecos:** los dibujados de siempre en los 154 ejercicios. El robot 3D salió de la app.
 - **Copia para probar sin tocar datos reales** (solo la ve Juan): https://claude.ai/artifact/Sv8oZZJsTLKi99UpPuLfW5. Se arma con `tools/pantallas/copia.js`.
 - **Regla vigente:** nada de funciones nuevas hasta tener 5 testers reales.
 - **Sigue:** el primer video, que se arranca aparte.
 
 ## Ramas
-- `main`: lo publicado. Etiquetas `v121` a `v125`.
+- `main`: lo publicado. Etiquetas `v121` a `v126`.
 - `munecos-robot`: todo el robot, en pausa. Tiene el robot en 6 ejercicios de la app y, en `taller-robot/`, 13 poses más. Primero hay que ver los Reels de técnica de cada ejercicio. Cómo retomarlo: `taller-robot/LEEME.md`, en esa rama. El maniquí original (`xbot.glb`) está en el repo `swole-3d` y no va en este.
 
 ## Volver atrás, si algo no gusta
-En `main`: `git revert --no-edit v124..v125` (saca las animaciones), `v123..v125` (deja los colores y vuelve a los niveles de antes) o `v122..v125` (vuelve al look de la v122). Las tres están probadas y no chocan, pero **traen de vuelta el robot en 6 ejercicios**, porque esas versiones lo tenían: si no se quiere, hay que sacarlo otra vez (mirar qué toca el commit "Sale el robot"). Después `node tools/version.js 126`, `npm test`, commit y push. El número siempre sube: si no, los celulares se quedan con lo guardado. Los datos de la gente no se pierden.
+En `main`: `git revert --no-edit v124..v125` (saca las animaciones), `v123..v125` (deja los colores y vuelve a los niveles de antes) o `v122..v125` (vuelve al look de la v122). Las tres están probadas y no chocan, pero **traen de vuelta el robot en 6 ejercicios**, porque esas versiones lo tenían: si no se quiere, hay que sacarlo otra vez (mirar qué toca el commit "Sale el robot"). Después `node tools/version.js` con el número que sigue, `npm test`, commit y push. El número siempre sube: si no, los celulares se quedan con lo guardado. Los datos de la gente no se pierden.
+
+## Qué trae la v126
+- La dirección nueva en las imágenes para compartir.
+- **Nombres enteros en las imágenes:** el del entreno pasa a dos renglones o se achica (`titulo2`), y el apodo de la carta, los ejercicios y los músculos se achican hasta entrar (`entraTxt`). Antes se cortaban. Lo controla `tests/v126.test.js`.
 
 ## Qué trae la v125 (movimiento)
 - **Curvas y tiempos:** todas las animaciones usan las variables `--e-out`, `--e-mov`, `--e-sheet`, `--e-in` y `--e-salto` (`app.css`). Las hojas entran en 0,4 s y salen en 0,22 s. No agregar curvas sueltas: lo controla `tests/v125.test.js`.

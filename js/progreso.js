@@ -55,11 +55,27 @@ function bodyInline(levels,dark){
   });
   return h;
 }
+/* Letra que entra en una imagen. Una imagen SVG no usa la letra de la app, así que se mide con las dos y vale la más ancha. */
+let medCv;
+function anchoTxt(t,px,w,ls){
+  medCv=medCv||document.createElement('canvas').getContext('2d');let m=0;
+  for(const f of ['Manrope,Arial,sans-serif',w>=800?'Arial Black,Arial,sans-serif':'Arial,sans-serif']){medCv.font=w+' '+px+'px '+f;m=Math.max(m,+medCv.measureText(t).width||0);}
+  return (m||t.length*px*.62)+Math.max(0,ls||0)*t.length;
+}
+const entraTxt=(t,max,px,w,ls)=>Math.min(px,Math.floor(px*max/Math.max(1,anchoTxt(t,px,w,ls))));
+/* un renglón mientras la letra quede grande; si no, dos renglones parejos */
+function titulo2(t,max,px,min){
+  t=t.trim().replace(/\s+/g,' ');const uno=entraTxt(t,max,px,800);if(uno>=min)return {px:uno,l:[t]};
+  const p=t.split(' ');let best={px:uno,l:[t]},dif=1e9;
+  for(let i=1;i<p.length;i++){const l=[p.slice(0,i).join(' '),p.slice(i).join(' ')],a=l.map(x=>anchoTxt(x,min,800)),n=Math.min(...l.map(x=>entraTxt(x,max,min,800))),d=Math.abs(a[0]-a[1]);
+    if(n>best.px||(n===best.px&&d<dif)){best={px:n,l};dif=d;}}
+  return best;
+}
 function cardSVG(){
   const ov=overall(),L=ov?ov.L:-1,t=L<0?-1:Math.min(6,Math.floor(L/3));
   const bg=t<0?CARD_NONE:CARD_BG[t],dark=t===1||t===2,fg=dark?'#1B1D2E':'#FFFFFF',sub=dark?'rgba(27,29,46,.7)':'rgba(255,255,255,.8)';
   const st=cardStats(),ups=cardUps(),p=db.profile||{},sp=SPORTS[(p.sports||[])[0]||p.sport];
-  const nick=(p.nick||'Atleta').toUpperCase().slice(0,14);
+  const nick=(p.nick||'Atleta').toUpperCase();
   const defs=(document.querySelector('svg[focusable="false"] defs')||{innerHTML:''}).innerHTML;
   const F='Manrope,Arial Black,Arial,sans-serif';
   const badgeSvg=badge(L,132).replace('<svg class="badge"','<svg x="432" y="40"');
@@ -81,7 +97,7 @@ function cardSVG(){
    (sp?'<g transform="translate(64 222)"><circle cx="26" cy="26" r="26" fill="'+(dark?'rgba(27,29,46,.15)':'rgba(255,255,255,.18)')+'"/><g transform="translate(9 9) scale(1.42)" fill="none" stroke="'+fg+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[sp.i]+'</g></g>':'')+
    badgeSvg+
    '<svg x="110" y="226" width="380" height="362" viewBox="0 0 210 200">'+bodyInline(muscleLevels(),dark)+'</svg>'+
-   '<text x="300" y="646" font-family="'+F+'" font-weight="800" font-size="54" letter-spacing="2" fill="'+fg+'" text-anchor="middle">'+esc(nick)+'</text>'+
+   '<text x="300" y="646" font-family="'+F+'" font-weight="800" font-size="'+entraTxt(nick,496,54,800,2)+'" letter-spacing="2" fill="'+fg+'" text-anchor="middle">'+esc(nick)+'</text>'+
    '<rect x="90" y="661" width="420" height="2" fill="'+sub+'" opacity=".5"/>'+
    ATTRS.map(([k],i)=>attr(k,i)).join('')+
    '<text x="300" y="805" font-family="'+F+'" font-weight="800" font-size="20" letter-spacing="3" fill="'+sub+'" text-anchor="middle">SWOLE · '+streak()+' DÍAS DE RACHA</text></svg>';
@@ -102,7 +118,7 @@ function cardBackSVG(){
    '<clipPath id="cbc"><rect width="600" height="840" rx="38"/></clipPath></defs>'+
    '<g clip-path="url(#cbc)"><rect width="600" height="840" fill="url(#cbb)"/><rect width="600" height="840" fill="url(#cbp)"/><rect width="600" height="840" fill="rgba(0,0,0,'+(dark?.06:.2)+')"/></g>'+
    '<rect x="16" y="16" width="568" height="808" rx="28" fill="none" stroke="'+line+'" stroke-width="3"/>'+
-   '<text x="52" y="78" font-family="'+F+'" font-weight="800" font-size="30" letter-spacing="3" fill="'+fg+'">'+esc((p.nick||'ATLETA').toUpperCase().slice(0,14))+'</text>'+
+   '<text x="52" y="78" font-family="'+F+'" font-weight="800" font-size="'+entraTxt((p.nick||'ATLETA').toUpperCase(),330,30,800,3)+'" letter-spacing="3" fill="'+fg+'">'+esc((p.nick||'ATLETA').toUpperCase())+'</text>'+
    '<text x="548" y="78" font-family="'+F+'" font-weight="800" font-size="18" letter-spacing="3" fill="'+sub+'" text-anchor="end">SWOLE</text>'+
    sp.map((k,i)=>'<g transform="translate('+(52+i*34)+' 94)" fill="none" stroke="'+sub+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="scale(1.1)">'+IC[SPORTS[k].i]+'</g></g>').join('')+
    '<rect x="52" y="132" width="496" height="2" fill="'+line+'"/>';
@@ -315,9 +331,10 @@ function summarySVG(m){
   const ov=overall(),c=ov?lvlColor(ov.L):acc;
   const ms={};log.entries.forEach(en=>{const ex=exById(en.ex);if(!ex)return;const n=en.sets.filter(s=>!s.w).length;ex.p.forEach(k=>ms[k]=(ms[k]||0)+n);});
   const top=Object.keys(ms).sort((a,b)=>ms[b]-ms[a]).slice(0,5).map(k=>MUSC[k]||k);
-  const stat=(x,v,l)=>'<rect x="'+x+'" y="560" width="300" height="200" rx="28" fill="#15171B" stroke="#24272D" stroke-width="2"/><text x="'+(x+150)+'" y="670" font-family="'+F+'" font-weight="800" font-size="76" fill="#ECEDEF" text-anchor="middle">'+esc(v)+'</text><text x="'+(x+150)+'" y="720" font-family="'+B+'" font-size="30" fill="#8B9098" text-anchor="middle">'+l+'</text>';
-  let y=860,rows='';
-  const line=(l,r,col)=>{rows+='<text x="90" y="'+y+'" font-family="'+B+'" font-weight="600" font-size="38" fill="#ECEDEF">'+esc(l)+'</text><text x="990" y="'+y+'" font-family="'+B+'" font-weight="600" font-size="34" fill="'+(col||'#8B9098')+'" text-anchor="end">'+esc(r)+'</text>';y+=72;};
+  const tit=titulo2(log.name||'Entrenamiento',900,84,62),dy=tit.l.length>1?Math.round(tit.px*1.12):0;
+  const stat=(x,v,l)=>'<rect x="'+x+'" y="'+(560+dy)+'" width="300" height="200" rx="28" fill="#15171B" stroke="#24272D" stroke-width="2"/><text x="'+(x+150)+'" y="'+(670+dy)+'" font-family="'+F+'" font-weight="800" font-size="76" fill="#ECEDEF" text-anchor="middle">'+esc(v)+'</text><text x="'+(x+150)+'" y="'+(720+dy)+'" font-family="'+B+'" font-size="30" fill="#8B9098" text-anchor="middle">'+l+'</text>';
+  let y=860+dy,rows='';
+  const line=(l,r,col)=>{rows+='<text x="90" y="'+y+'" font-family="'+B+'" font-weight="600" font-size="'+entraTxt(l,870-anchoTxt(r,34,600),38,600)+'" fill="#ECEDEF">'+esc(l)+'</text><text x="990" y="'+y+'" font-family="'+B+'" font-weight="600" font-size="34" fill="'+(col||'#8B9098')+'" text-anchor="end">'+esc(r)+'</text>';y+=72;};
   if(m.ups.length){rows+='<text x="90" y="'+y+'" font-family="'+B+'" font-weight="700" font-size="28" fill="'+acc+'" letter-spacing="3">SUBÍ DE RANGO</text>';y+=60;m.ups.slice(0,3).forEach(u=>{const ex=exById(u.ex);line(ex.n.replace(' (segundos)',''),lvlName(u.to),lvlColor(u.to));});y+=24;}
   if(m.prs.length){rows+='<text x="90" y="'+y+'" font-family="'+B+'" font-weight="700" font-size="28" fill="'+acc+'" letter-spacing="3">RÉCORDS</text>';y+=60;m.prs.slice(0,4).forEach(p=>{const ex=exById(p.ex);if(ex)line(ex.n.replace(' (segundos)',''),ex.time||ex.sk?Math.round(p.e)+unitOf(ex):'1RM '+num(p.e,1)+' kg');});y+=24;}
   if(y<1400){rows+='<text x="90" y="'+y+'" font-family="'+B+'" font-weight="700" font-size="28" fill="'+acc+'" letter-spacing="3">EJERCICIOS</text>';y+=60;log.entries.slice(0,Math.max(1,Math.floor((1560-y)/72))).forEach(en=>{const ex=exById(en.ex);if(ex)line(ex.n.replace(' (segundos)',''),(()=>{const ws=en.sets.filter(s=>!s.w),b=ws.reduce((a,s)=>e1(ex,s.kg,s.reps)>e1(ex,a.kg,a.reps)?s:a,ws[0]);return ws.length+' × '+(ex.time?b.reps+' s':(+b.kg?num(+b.kg,1)+' kg × ':'')+b.reps);})());});}
@@ -326,8 +343,8 @@ function summarySVG(m){
    '<text x="90" y="170" font-family="'+F+'" font-weight="800" font-size="52" fill="#ECEDEF">swole</text>'+
    '<text x="990" y="170" font-family="'+B+'" font-size="32" fill="#8B9098" text-anchor="end">'+esc(longDate(log.date))+'</text>'+
    '<text x="90" y="360" font-family="'+B+'" font-weight="700" font-size="30" fill="'+acc+'" letter-spacing="4">ENTRENAMIENTO</text>'+
-   '<text x="90" y="450" font-family="'+F+'" font-weight="800" font-size="'+(log.name.length>22?62:84)+'" fill="#ECEDEF" letter-spacing="-2">'+esc(log.name.slice(0,34))+'</text>'+
-   (top.length?'<text x="90" y="510" font-family="'+B+'" font-size="32" fill="#8B9098">'+esc(top.join(' · '))+'</text>':'')+
+   tit.l.map((t,i)=>'<text x="90" y="'+(450+i*dy)+'" font-family="'+F+'" font-weight="800" font-size="'+tit.px+'" fill="#ECEDEF" letter-spacing="-2">'+esc(t)+'</text>').join('')+
+   (top.length?'<text x="90" y="'+(510+dy)+'" font-family="'+B+'" font-size="'+entraTxt(top.join(' · '),900,32,400)+'" fill="#8B9098">'+esc(top.join(' · '))+'</text>':'')+
    stat(90,String(log.dur),'minutos')+stat(390,String(m.sets),'series')+stat(690,nf(m.vol),'kg movidos')+rows+
    (ov?'<text x="540" y="1700" font-family="'+B+'" font-size="32" fill="#8B9098" text-anchor="middle">Rango general</text><text x="540" y="1770" font-family="'+F+'" font-weight="800" font-size="60" fill="'+c+'" text-anchor="middle">'+esc(lvlName(ov.L))+'</text>':'')+
    '<text x="540" y="1860" font-family="'+B+'" font-size="28" fill="#5E636B" text-anchor="middle">swole-app.github.io/swole</text></svg>';

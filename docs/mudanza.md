@@ -1,6 +1,6 @@
 # Mudar Swole a https://swole-app.github.io/swole/
 
-Preparada el 26/12/2026 en la rama `mudar-pagina`. **Nada de esto está hecho todavía:** se hace el día que Juan diga.
+Preparada y publicada el 26/12/2026 en la v126. Qué falta: los pasos de Supabase, que los hace Juan (ver `DONDE-QUEDE.md`).
 
 ## Qué cambia en el código
 - `js/progreso.js`: la dirección escrita en las dos imágenes para compartir (carta y resumen del entreno).
