@@ -2,7 +2,7 @@
 Actualizado el 26/12/2026. Si hacés un cambio, actualizá esta hoja en la misma vuelta. Las reglas están en `CLAUDE.md` y el detalle por versión en `PLAN.md`.
 
 ## Hoy
-- **Publicada:** v126 en https://swole-app.github.io/swole/, desde el repo swole-app/swole (26/12/2026, con el OK de Juan: "Hoy, arreglá el nombre").
+- **Publicada:** v127 en https://swole-app.github.io/swole/, desde el repo swole-app/swole (26/12/2026, con el OK de Juan: "pásame la nueva con los arreglos nuevos así pruebo lo del mail"). Perfil muestra "versión 125".
 - **Mudanza a medias:** la página vieja, https://laburodigital.github.io/swole/, sigue prendida en la v125 (repo LaburoDigital/swole) y no se apaga. Falta que Juan cambie las direcciones en Supabase: hasta entonces "Me olvidé la contraseña" lleva a la vieja. Pasos en `docs/mudanza.md`.
 - **Muñecos:** los dibujados de siempre en los 154 ejercicios. El robot 3D salió de la app.
 - **Copia para probar sin tocar datos reales** (solo la ve Juan): https://claude.ai/artifact/Sv8oZZJsTLKi99UpPuLfW5. Se arma con `tools/pantallas/copia.js`.
@@ -10,13 +10,13 @@ Actualizado el 26/12/2026. Si hacés un cambio, actualizá esta hoja en la misma
 - **Sigue:** el primer video, que se arranca aparte.
 
 ## Ramas
-- `main`: lo publicado. Etiquetas `v121` a `v126`.
+- `main`: lo publicado. Etiquetas `v121` a `v127`.
 - `munecos-robot`: todo el robot, en pausa. Tiene el robot en 6 ejercicios de la app y, en `taller-robot/`, 13 poses más. Primero hay que ver los Reels de técnica de cada ejercicio. Cómo retomarlo: `taller-robot/LEEME.md`, en esa rama. El maniquí original (`xbot.glb`) está en el repo `swole-3d` y no va en este.
 
 ## Volver atrás, si algo no gusta
 En `main`: `git revert --no-edit v124..v125` (saca las animaciones), `v123..v125` (deja los colores y vuelve a los niveles de antes) o `v122..v125` (vuelve al look de la v122). Las tres están probadas y no chocan, pero **traen de vuelta el robot en 6 ejercicios**, porque esas versiones lo tenían: si no se quiere, hay que sacarlo otra vez (mirar qué toca el commit "Sale el robot"). Después `node tools/version.js` con el número que sigue, `npm test`, commit y push. El número siempre sube: si no, los celulares se quedan con lo guardado. Los datos de la gente no se pierden.
 
-## Qué trae la v127 (cerrar sesión), en la rama `cerrar-sesion`, sin publicar hasta el OK de Juan
+## Qué trae la v127 (cerrar sesión)
 - **Cerrar sesión** (`logoutGo`): sube lo que falte (`Sync.flush`), y recién con todo en la nube limpia el celu y vuelve al inicio con el mail puesto (`swole.mail`). Sin conexión o con error no cierra, para no perder nada. Con un entreno en curso, tampoco.
 - **Fotos, videos y comidas aprendidas** viven solo en el celu: no se borran. Quedan a nombre de la cuenta (`Aparte`, clave `swole.aparte`) y vuelven cuando esa cuenta entra. Otra cuenta no las ve.
 - **Perfil:** la tarjeta Cuenta (Cerrar sesión y, abajo, Eliminar mi cuenta) es lo último (`salirCard`).
