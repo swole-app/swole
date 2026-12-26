@@ -1,6 +1,6 @@
 # Checklist en celu real — Etapa 1
 
-Versión a probar: **v83** · https://laburodigital.github.io/swole/
+Versión a probar: **v83** · https://swole-app.github.io/swole/
 Tiempo: ~20 min por celu. Marcá cada ítem con ✓ (anda) o ✗ (falla) y, si falla, una línea de qué pasó + captura.
 
 **Antes de empezar (en cada celu):**

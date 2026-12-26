@@ -1,6 +1,6 @@
 # Swole: reglas para trabajar acá
 
-Swole es la app de entrenamiento de Juan: una PWA en español rioplatense, sin framework ni compilación, publicada en https://laburodigital.github.io/swole/. Este repo es público y todo lo que hay en la raíz queda en la web: nunca subas claves, mails ni datos de usuarios.
+Swole es la app de entrenamiento de Juan: una PWA en español rioplatense, sin framework ni compilación, publicada en https://swole-app.github.io/swole/. Este repo es público y todo lo que hay en la raíz queda en la web: nunca subas claves, mails ni datos de usuarios.
 
 Antes de arrancar leé `DONDE-QUEDE.md` (cómo está hoy y qué falta). Si necesitás el porqué de algo, está en `PLAN.md`.
 
@@ -45,7 +45,7 @@ Al probar no crees cuentas, torneos ni reportes reales: simulá `Social` y `Sync
 - Qué hay en cada archivo: `datos` (ejercicios, alimentos, guardado), `entreno` (rutinas, generador), `progreso` (niveles, amigos, temporada), `extras` (buscador, retos, plan), `camino` (próximo rango), `pantallas` (las vistas), `movimiento` (todas las animaciones), `acciones`, `tour`, `sync` (Supabase). La figura dibujada son `macaco*` y `esqueleto`; `visor` es la ventana que la muestra en grande.
 - Los muñecos son los dibujados (`macaco*`) en los 154 ejercicios. El robot 3D está en pausa en la rama `munecos-robot`: no lo mezcles en `main` sin que Juan lo pida. El `.glb` del maniquí no se sube nunca (licencia).
 - Lo que escribe una persona pasa siempre por `esc()` antes de ir al HTML.
-- `localStorage` y las cajas del service worker se comparten con las otras apps de laburodigital.github.io: usá siempre claves `swole…` y borrá solo lo propio.
+- `localStorage` y las cajas del service worker se comparten con cualquier otra app que se publique en swole-app.github.io: usá siempre claves `swole…` y borrá solo lo propio.
 
 ## Diseño
 Sobrio, sin emojis, íconos con `ic()`, un solo color de acento, colores por variable, esquinas redondeadas. Un solo botón principal por pantalla (`btn pri`). Textos de 4,5:1 de contraste o más. Campos de 16 px o más, porque si no el iPhone hace zoom. Animaciones cortas y que respeten "menos movimiento". Botones que no se parten en dos renglones a 320 px.

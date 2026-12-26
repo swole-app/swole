@@ -145,7 +145,7 @@ async function shareCard(){
    '<text x="540" y="252" font-family="Arial,sans-serif" font-size="32" fill="rgba(255,255,255,.7)" text-anchor="middle">Rango general: '+esc(lvlName(ov?ov.L:-1))+'</text>'+
    card+
    '<text x="540" y="1640" font-family="'+F+'" font-weight="800" font-size="44" fill="#FFFFFF" text-anchor="middle">¿Qué tan fuerte sos vos?</text>'+
-   '<text x="540" y="1700" font-family="Arial,sans-serif" font-size="32" fill="rgba(255,255,255,.7)" text-anchor="middle">laburodigital.github.io/swole</text></svg>';
+   '<text x="540" y="1700" font-family="Arial,sans-serif" font-size="32" fill="rgba(255,255,255,.7)" text-anchor="middle">swole-app.github.io/swole</text></svg>';
   await pngShare(svg,'swole-carta.png','Mi carta de Swole');
 }
 /* ===== Movimiento con el celu (giroscopio), en un solo lugar =====
@@ -330,7 +330,7 @@ function summarySVG(m){
    (top.length?'<text x="90" y="510" font-family="'+B+'" font-size="32" fill="#8B9098">'+esc(top.join(' · '))+'</text>':'')+
    stat(90,String(log.dur),'minutos')+stat(390,String(m.sets),'series')+stat(690,nf(m.vol),'kg movidos')+rows+
    (ov?'<text x="540" y="1700" font-family="'+B+'" font-size="32" fill="#8B9098" text-anchor="middle">Rango general</text><text x="540" y="1770" font-family="'+F+'" font-weight="800" font-size="60" fill="'+c+'" text-anchor="middle">'+esc(lvlName(ov.L))+'</text>':'')+
-   '<text x="540" y="1860" font-family="'+B+'" font-size="28" fill="#5E636B" text-anchor="middle">laburodigital.github.io/swole</text></svg>';
+   '<text x="540" y="1860" font-family="'+B+'" font-size="28" fill="#5E636B" text-anchor="middle">swole-app.github.io/swole</text></svg>';
 }
 
 /* ============ Árbol de habilidades de calistenia ============ */

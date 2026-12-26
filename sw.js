@@ -17,7 +17,7 @@ self.addEventListener('install', e => {
   ]).then(() => self.skipWaiting()));
 });
 
-// Solo se borran las cajas viejas de Swole: las otras apps de laburodigital.github.io comparten este almacenamiento.
+// Solo se borran las cajas viejas de Swole: otra app publicada en swole-app.github.io compartiría este almacenamiento.
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()

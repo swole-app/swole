@@ -20,7 +20,7 @@ async function keys() {
     await sql`insert into swole_priv.config (k, v) values ('vapid_pub', ${k.publicKey}), ('vapid_priv', ${k.privateKey}) on conflict (k) do nothing`;
     c = await cfg();
   }
-  webpush.setVapidDetails('https://laburodigital.github.io/swole/', c.vapid_pub, c.vapid_priv);
+  webpush.setVapidDetails('https://swole-app.github.io/swole/', c.vapid_pub, c.vapid_priv);
   return c;
 }
 

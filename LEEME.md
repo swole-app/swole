@@ -3,14 +3,14 @@
 Esta carpeta es la app entera. Para que sea instalable, funcione sin internet y sincronice, tiene que estar en una web con **https**.
 
 ## 1. Dónde está publicada
-**https://laburodigital.github.io/swole/**
+**https://swole-app.github.io/swole/**
 
-La sirve GitHub Pages desde el repo https://github.com/LaburoDigital/swole (rama `main`).
+La sirve GitHub Pages desde el repo https://github.com/swole-app/swole (rama `main`).
 
 ## 2. Supabase (ya configurado)
 El proyecto se llama **swole**: https://supabase.com/dashboard/project/couuuvckplstgksanzgr
 
-- **URL Configuration:** Site URL `https://laburodigital.github.io/swole/` y Redirect URL `https://laburodigital.github.io/swole/**`. Así los links de los emails vuelven a la app.
+- **URL Configuration:** Site URL `https://swole-app.github.io/swole/` y Redirect URL `https://swole-app.github.io/swole/**`. Así los links de los emails vuelven a la app.
 - **Login:** email + contraseña. La cuenta queda lista al crearla ("Confirm email" está apagado en Supabase, verificado el 23/12/2026). "Me olvidé la contraseña" manda un link para elegir una nueva.
 
 **Lo que falta: el mail de "Me olvidé la contraseña".** Cualquiera puede crear su cuenta, pero el email que trae Supabase de fábrica **solo manda a los emails de tu organización**, así que a los demás no les llega el link para recuperar la contraseña. Se arregla conectando un servicio de email (por ejemplo Resend, gratis; pide un dominio propio) en Authentication → Emails → SMTP Settings. Después conviene volver a prender "Confirm email".

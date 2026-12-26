@@ -6,7 +6,7 @@ App web instalable (PWA) en español rioplatense para entrenar (gym o calistenia
 
 **Terminado para la versión actual (v1 "pública"):** la PWA funciona entera en un Android y un iPhone reales (entreno en vivo, niveles, nutrición, sync, sin conexión), hay pruebas automáticas que cubren niveles, sync y generador, la sync no puede borrar historiales, y hay términos/privacidad aptos para menores. Las tiendas (Play / App Store) son la versión siguiente.
 
-Publicada en https://laburodigital.github.io/swole/ · versión v122 (2026-12-24) · repo LaburoDigital/swole (main).
+Publicada en https://swole-app.github.io/swole/ · versión v122 (2026-12-24) · repo swole-app/swole (main).
 
 ## Estado
 **Hecho y probado en el preview (casi nada en celu real desde v60):**
