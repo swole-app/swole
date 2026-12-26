@@ -204,7 +204,7 @@ const Sync=(()=>{
   }
   async function afterLogin(){
     S.m2=null;
-    await traePropio(sess.user.id);
+    traePropio(sess.user.id);
     await run(false);
     if(S.modal&&(S.modal.t==='profile'&&!S.modal.d.age||S.modal.t==='onb')&&db.profile)S.modal=null;
     render();

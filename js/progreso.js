@@ -546,14 +546,20 @@ function measCard(){
 }
 
 /* ============ Fotos de progreso (solo en este dispositivo) ============ */
+/* qué fotos (f) y videos (v) son de cuentas que cerraron sesión en este celu: {cuenta:{f:[],v:[]}}. Solo se anotan los nombres;
+   los archivos no se tocan (reescribir imágenes en la base del navegador puede fallar en Safari) */
+const Aparte=(()=>{
+  const K='swole.aparte',lee=()=>{try{return JSON.parse(localStorage.getItem(K)||'null')||{};}catch(e){return {};}},pone=o=>{try{Object.keys(o).length?localStorage.setItem(K,JSON.stringify(o)):localStorage.removeItem(K);}catch(e){}};
+  const tiene=(t,k)=>Object.values(lee()).some(x=>(x[t]||[]).includes(k));
+  return{tiene,
+    guarda(u,t,ks){const o=lee(),x=o[u]||(o[u]={}),n=ks.filter(k=>!tiene(t,k));if(n.length){x[t]=(x[t]||[]).concat(n);pone(o);}},
+    trae(u){const o=lee();if(o[u]){delete o[u];pone(o);}}};
+})();
 const PhotoDB={
   db:null,
   open(){return this.db?Promise.resolve(this.db):new Promise((ok,ko)=>{const r=indexedDB.open('swole-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;ok(r.result);};r.onerror=()=>ko(r.error);});},
-  async all(){const d=await this.open();return new Promise((ok,ko)=>{const q=d.transaction('p').objectStore('p').getAll();q.onsuccess=()=>ok(q.result.filter(p=>!p.u).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.t-b.t));q.onerror=()=>ko(q.error);});},
-  /* las fotos guardadas al cerrar sesión llevan la cuenta en "u": no se ven hasta que esa cuenta vuelve a entrar */
-  async marca(f){const d=await this.open();return new Promise((ok,ko)=>{const t=d.transaction('p','readwrite'),s=t.objectStore('p'),q=s.getAll();q.onsuccess=()=>q.result.forEach(o=>{if(f(o))s.put(o);});t.oncomplete=ok;t.onerror=()=>ko(t.error);});},
-  guarda(u){return this.marca(o=>!o.u&&(o.u=u));},
-  trae(u){return this.marca(o=>o.u===u&&delete o.u);},
+  async all(){const d=await this.open();return new Promise((ok,ko)=>{const q=d.transaction('p').objectStore('p').getAll();q.onsuccess=()=>ok(q.result.filter(p=>!Aparte.tiene('f',p.id)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.t-b.t));q.onerror=()=>ko(q.error);});},
+  async claves(){const d=await this.open();return new Promise((ok,ko)=>{const q=d.transaction('p').objectStore('p').getAllKeys();q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error);});},
   async put(o){const d=await this.open();return new Promise((ok,ko)=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(o);t.oncomplete=ok;t.onerror=()=>ko(t.error);});},
   async del(id){const d=await this.open();return new Promise((ok,ko)=>{const t=d.transaction('p','readwrite');t.objectStore('p').delete(id);t.oncomplete=ok;t.onerror=()=>ko(t.error);});}
 };
@@ -561,9 +567,9 @@ let photoCache=null,photoURLs={};
 function olvidaFotos(){Object.values(photoURLs).forEach(u=>URL.revokeObjectURL(u));photoURLs={};photoCache=null;}
 /* fotos, videos y comidas aprendidas viven solo en este celu: al cerrar sesión se guardan a nombre de la cuenta (no se borran ni las ve otro) y vuelven al entrar */
 const conTope=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,ms))]);
-async function propio(que,u){try{FoodMem[que](u);}catch(e){}
-  await conTope(Promise.all([PhotoDB,VidDB].map(async x=>{try{await x[que](u);}catch(e){}})),3000);olvidaFotos();}
-const guardaPropio=u=>propio('guarda',u),traePropio=u=>propio('trae',u);
+async function guardaPropio(u){try{FoodMem.guarda(u);}catch(e){}
+  await conTope(Promise.all([['f',PhotoDB],['v',VidDB]].map(async([t,x])=>{try{Aparte.guarda(u,t,await x.claves());}catch(e){}})),3000);olvidaFotos();}
+function traePropio(u){try{FoodMem.trae(u);}catch(e){}Aparte.trae(u);olvidaFotos();}
 async function loadPhotos(){
   try{photoCache=await PhotoDB.all();}catch(e){photoCache=[];}
   Object.values(photoURLs).forEach(u=>URL.revokeObjectURL(u));photoURLs={};

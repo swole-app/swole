@@ -711,7 +711,7 @@ const ACTIONS={
     await guardaPropio(u.id);
     if(S.m2===m&&(db.settings.push||{}).on)await conTope(Push.disable(),4000);
     /* tocó Cancelar mientras tanto: todo vuelve a su lugar */
-    if(S.m2!==m){await traePropio(u.id);render();return;}
+    if(S.m2!==m){traePropio(u.id);render();return;}
     const st={welcomed:1};['theme','big'].forEach(f=>{if(db.settings[f]!==undefined)st[f]=db.settings[f];});
     Sync.logout();Store.wipe();db=normalize({settings:st});snap=syncKeys(db);Store.save(db);
     S.m2=S.modal=S.picker=S.pf=S.social=null;S.sessOpen=false;S.q='';S.grp='';S.fd=null;

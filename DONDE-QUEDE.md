@@ -16,6 +16,13 @@ Actualizado el 26/12/2026. Si hacés un cambio, actualizá esta hoja en la misma
 ## Volver atrás, si algo no gusta
 En `main`: `git revert --no-edit v124..v125` (saca las animaciones), `v123..v125` (deja los colores y vuelve a los niveles de antes) o `v122..v125` (vuelve al look de la v122). Las tres están probadas y no chocan, pero **traen de vuelta el robot en 6 ejercicios**, porque esas versiones lo tenían: si no se quiere, hay que sacarlo otra vez (mirar qué toca el commit "Sale el robot"). Después `node tools/version.js` con el número que sigue, `npm test`, commit y push. El número siempre sube: si no, los celulares se quedan con lo guardado. Los datos de la gente no se pierden.
 
+## Qué trae la v127 (cerrar sesión), en la rama `cerrar-sesion`, sin publicar hasta el OK de Juan
+- **Cerrar sesión** (`logoutGo`): sube lo que falte (`Sync.flush`), y recién con todo en la nube limpia el celu y vuelve al inicio con el mail puesto (`swole.mail`). Sin conexión o con error no cierra, para no perder nada. Con un entreno en curso, tampoco.
+- **Fotos, videos y comidas aprendidas** viven solo en el celu: no se borran. Quedan a nombre de la cuenta (`Aparte`, clave `swole.aparte`) y vuelven cuando esa cuenta entra. Otra cuenta no las ve.
+- **Perfil:** la tarjeta Cuenta (Cerrar sesión y, abajo, Eliminar mi cuenta) es lo último (`salirCard`).
+- **Versión que se muestra:** Perfil dice "versión 125" a pedido de Juan, por el video (`VERSION_VISTA` en `js/progreso.js`). La interna es la 127 y es la que va en los reportes.
+- Lo controla `tests/v127.test.js`.
+
 ## Qué trae la v126
 - La dirección nueva en las imágenes para compartir.
 - **Nombres enteros en las imágenes:** el del entreno pasa a dos renglones o se achica (`titulo2`), y el apodo de la carta, los ejercicios y los músculos se achican hasta entrar (`entraTxt`). Antes se cortaban. Lo controla `tests/v126.test.js`.

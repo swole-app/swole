@@ -655,7 +655,7 @@ function loginHTML(d){
   if(d.mode==='newpw')return '<p class="mut sm-t">Elegí tu contraseña nueva para <b>'+esc(d.email)+'</b>.</p>'+pw('Contraseña nueva','pw','new-password')+
    '<button class="btn pri wide" data-a="loginGo"'+dis+'>'+(d.busy?'Guardando…':'Guardar contraseña')+'</button>';
   const up=d.mode==='up';
-  return '<p class="mut sm-t">'+(up?'Guardá todo en la nube y usá Swole en el celular y la compu a la vez.':'Lo que ya tenés en este dispositivo se une con lo de la nube.')+'</p>'+
+  return '<p class="mut sm-t">'+(up?'Guardá todo en la nube y usá Swole en el celular y la compu a la vez.':db.profile||db.logs.length?'Lo que ya tenés en este dispositivo se une con lo de la nube.':'Entrá y volvés a tener todo lo que guardaste en tu cuenta.')+'</p>'+
    em+pw('Contraseña','pw',up?'new-password':'current-password')+
    (up?'<label class="terms-ok"><input type="checkbox" data-a="termsTog"'+(d.ok?' checked':'')+'><span>Tengo '+MIN_AGE+' años o más y acepto los <a href="info/terminos.html" target="_blank" rel="noopener">Términos</a> y la <a href="info/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>. Si tengo menos de 18, mi madre, padre o tutor está de acuerdo.</span></label>':'')+
    '<button class="btn pri wide" data-a="loginGo"'+dis+'>'+(d.busy?(up?'Creando…':'Entrando…'):(up?'Crear cuenta':'Entrar'))+'</button>'+
