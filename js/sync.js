@@ -60,6 +60,8 @@ const Sync=(()=>{
   let sess=null,refreshing=null,timer=null,running=false,again=false,pendingRender=false;
   const st={s:'idle',at:0,msg:''};
   const OW='swole.owner',owner=()=>{try{return localStorage.getItem(OW);}catch(e){return null;}},setOwner=u=>{try{localStorage.setItem(OW,u);}catch(e){}};
+  /* el último mail con el que entraste: queda escrito cuando cerrás sesión */
+  const MK='swole.mail',mail=()=>{try{return localStorage.getItem(MK)||'';}catch(e){return '';}},setMail=m=>{try{m?localStorage.setItem(MK,m):localStorage.removeItem(MK);}catch(e){}};
   try{sess=JSON.parse(localStorage.getItem(AK)||'null');}catch(e){}
   /* celus que ya estaban conectados antes de este cambio: sus datos son de esa cuenta */
   if(sess&&sess.user&&!owner())setOwner(sess.user.id);
@@ -67,7 +69,7 @@ const Sync=(()=>{
   const setSess=j=>{
     if(!j||!j.access_token)throw new Error('Respuesta inválida');
     sess={access_token:j.access_token,refresh_token:j.refresh_token,expires_at:j.expires_at||Math.floor(Date.now()/1000)+(j.expires_in||3600),user:{id:j.user.id,email:j.user.email,app_metadata:j.user.app_metadata||{}}};
-    keep();
+    keep();setMail(j.user.email);
   };
   async function req(path,o){
     o=o||{};
@@ -111,26 +113,30 @@ const Sync=(()=>{
     if(!sess)return;
     if(running){again=true;return;}
     if(!navigator.onLine){set('off');return;}
-    running=true;clearTimeout(timer);set('busy');
+    running=true;clearTimeout(timer);set('busy');st.up=false;
+    const uid=sess.user.id,sigue=()=>sess&&sess.user.id===uid;
     try{
-      const uid=sess.user.id,ow=owner(),first=ow!==uid;
+      const ow=owner(),first=ow!==uid;
       /* los datos de este celu son de OTRA cuenta: no se mezclan (esa cuenta ya los tiene en su nube) */
       if(ow&&first){const keep={};['theme','big'].forEach(f=>{if(db.settings[f]!==undefined)keep[f]=db.settings[f];});
         db=normalize({settings:keep});snap=syncKeys(db);Store.save(db);setOwner(uid);render();}
       for(let i=0;i<4;i++){
         const rows=await req('/rest/v1/swole_data?select=data,rev&user_id=eq.'+uid,{auth:true});
+        /* cerraste sesión mientras bajaba: esos datos ya no van en este celu */
+        if(!sigue())return;
         const row=rows&&rows[0];
         if(row)applyRemote(mergeDb(db,normalize(row.data),{remoteFirst:first}));
         const data=syncPayload(db);
         if(!row){
-          try{await req('/rest/v1/swole_data',{method:'POST',auth:true,headers:{Prefer:'return=minimal'},body:{user_id:uid,data}});break;}
+          try{await req('/rest/v1/swole_data',{method:'POST',auth:true,headers:{Prefer:'return=minimal'},body:{user_id:uid,data}});st.up=true;break;}
           catch(e){if(e.status===409)continue;throw e;}
         }
-        if(syncSig(db)===syncSig(normalize(row.data)))break;
+        if(syncSig(db)===syncSig(normalize(row.data))){st.up=true;break;}
         /* solo escribe si nadie más escribió desde que leí (rev igual); si no, vuelvo a unir */
         const up=await req('/rest/v1/swole_data?user_id=eq.'+uid+'&rev=eq.'+row.rev,{method:'PATCH',auth:true,headers:{Prefer:'return=representation'},body:{data}});
-        if(up&&up.length)break;
+        if(up&&up.length){st.up=true;break;}
       }
+      if(!sigue())return;
       setOwner(uid);set('ok');if(manual)toast('Todo sincronizado');
     }catch(e){
       if(!sess){set('idle');}
@@ -140,6 +146,13 @@ const Sync=(()=>{
       running=false;
       if(again){again=false;schedule(500);}
     }
+  }
+  /* sube lo que falte y dice si quedó todo en la nube (antes de cerrar sesión) */
+  async function flush(){
+    while(running)await new Promise(r=>setTimeout(r,60));
+    if(!sess)return false;
+    again=false;await run(false);
+    return !!sess&&st.s==='ok'&&st.up;
   }
   function schedule(ms){if(!sess)return;clearTimeout(timer);timer=setTimeout(()=>run(false),ms==null?2500:ms);}
   const redir=()=>/^https?:$/.test(location.protocol)?'?redirect_to='+encodeURIComponent(location.origin+location.pathname):'';
@@ -191,6 +204,7 @@ const Sync=(()=>{
   }
   async function afterLogin(){
     S.m2=null;
+    await traePropio(sess.user.id);
     await run(false);
     if(S.modal&&(S.modal.t==='profile'&&!S.modal.d.age||S.modal.t==='onb')&&db.profile)S.modal=null;
     render();
@@ -214,13 +228,14 @@ const Sync=(()=>{
   function logout(){
     const t=sess&&sess.access_token;
     if(t)fetch(URL_+'/auth/v1/logout',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+t}}).catch(()=>{});
-    sess=null;keep();clearTimeout(timer);set('idle');
+    if(sess)setMail(sess.user.email);
+    sess=null;keep();clearTimeout(timer);again=false;set('idle');
   }
   document.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender&&!typing()){pendingRender=false;render();}},0));
   window.addEventListener('online',()=>schedule(300));
   document.addEventListener('visibilitychange',()=>{if(!sess)return;if(document.visibilityState==='visible')schedule(300);else if(timer)run(false);});
   setInterval(()=>{if(sess&&document.visibilityState==='visible')run(false);},120000);
-  return{run,schedule,loginGo,logout,fromLink,req,forget:logout,user:()=>sess&&sess.user,token:()=>sess&&sess.access_token,state:st};
+  return{run,flush,schedule,loginGo,logout,fromLink,req,mail,forget(){logout();setMail('');},user:()=>sess&&sess.user,token:()=>sess&&sess.access_token,state:st};
 })();
 
 /* ============ Inicio ============ */
@@ -251,6 +266,7 @@ try{const q=new URLSearchParams(location.search),c=q.get('amigo');if(c&&/^[A-Za-
   setTimeout(()=>{if(Social.on())Social.addPending();else if(db.profile)toast('Te invitaron a Swole: activá Amigos en Nivel para sumarte');},1600);}}catch(e){}
 if(Social.on())Social.load().then(()=>{if(S.tab==='inicio'&&!S.modal)render();}).catch(()=>{});
 /* si los datos se borraron de este dispositivo pero hay sesión, se recuperan de la nube */
+if(Sync.user())traePropio(Sync.user().id);
 if(Sync.user())Sync.run(false).then(()=>{if(db.profile&&S.modal&&S.modal.t==='profile'&&!S.modal.d.age){S.modal=null;render();}});
 /* Pide al navegador que no borre los datos (Safari los borra si la web no se usa por un tiempo) */
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}

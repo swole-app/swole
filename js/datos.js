@@ -949,6 +949,8 @@ function plateItems(R){
    Si la próxima foto se parece mucho, propone lo que elegiste vos; y te pone la porción que solés comer. */
 const FoodMem=(()=>{
   const K='swole.foodmem',MAX=300;let m=null;
+  /* al cerrar sesión se guarda aparte, a nombre de la cuenta, y vuelve cuando esa cuenta entra */
+  const mueve=(a,b)=>{try{const x=localStorage.getItem(a);if(x!=null){localStorage.setItem(b,x);localStorage.removeItem(a);}}catch(e){}m=null;};
   const get=()=>{if(m)return m;try{m=JSON.parse(localStorage.getItem(K)||'null');}catch(e){}if(!m||!Array.isArray(m.v))m={v:[],g:{}};return m;};
   const put=()=>{try{localStorage.setItem(K,JSON.stringify(m));}catch(e){m.v=m.v.slice(-Math.floor(MAX/2));try{localStorage.setItem(K,JSON.stringify(m));}catch(x){}}};
   const pack=e=>{let s='';for(let k=0;k<e.length;k++)s+=String.fromCharCode((Math.max(-127,Math.min(127,Math.round(e[k]*355)))+256)%256);return btoa(s);};
@@ -958,7 +960,9 @@ const FoodMem=(()=>{
     learn(e,id,g){const M=get();if(e&&id){M.v.push({id,e:pack(e)});if(M.v.length>MAX)M.v=M.v.slice(-MAX);}
       if(id&&g>0){const o=M.g[id];M.g[id]=o?Math.round(o*.6+g*.4):g;}put();},
     portion(id){return get().g[id]||0;},
-    size(){return get().v.length;}
+    size(){return get().v.length;},
+    guarda(u){mueve(K,K+'.'+u);},
+    trae(u){let hay=null;try{hay=localStorage.getItem(K);}catch(e){}if(hay==null)mueve(K+'.'+u,K);}
   };
 })();
 /* porción: la que solés comer de eso, o su primera unidad (1 milanesa, 1 banana, 1 plato), o 150 g */

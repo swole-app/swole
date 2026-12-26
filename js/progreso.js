@@ -549,11 +549,21 @@ function measCard(){
 const PhotoDB={
   db:null,
   open(){return this.db?Promise.resolve(this.db):new Promise((ok,ko)=>{const r=indexedDB.open('swole-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});r.onsuccess=()=>{this.db=r.result;ok(r.result);};r.onerror=()=>ko(r.error);});},
-  async all(){const d=await this.open();return new Promise((ok,ko)=>{const q=d.transaction('p').objectStore('p').getAll();q.onsuccess=()=>ok(q.result.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.t-b.t));q.onerror=()=>ko(q.error);});},
+  async all(){const d=await this.open();return new Promise((ok,ko)=>{const q=d.transaction('p').objectStore('p').getAll();q.onsuccess=()=>ok(q.result.filter(p=>!p.u).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.t-b.t));q.onerror=()=>ko(q.error);});},
+  /* las fotos guardadas al cerrar sesión llevan la cuenta en "u": no se ven hasta que esa cuenta vuelve a entrar */
+  async marca(f){const d=await this.open();return new Promise((ok,ko)=>{const t=d.transaction('p','readwrite'),s=t.objectStore('p'),q=s.getAll();q.onsuccess=()=>q.result.forEach(o=>{if(f(o))s.put(o);});t.oncomplete=ok;t.onerror=()=>ko(t.error);});},
+  guarda(u){return this.marca(o=>!o.u&&(o.u=u));},
+  trae(u){return this.marca(o=>o.u===u&&delete o.u);},
   async put(o){const d=await this.open();return new Promise((ok,ko)=>{const t=d.transaction('p','readwrite');t.objectStore('p').put(o);t.oncomplete=ok;t.onerror=()=>ko(t.error);});},
   async del(id){const d=await this.open();return new Promise((ok,ko)=>{const t=d.transaction('p','readwrite');t.objectStore('p').delete(id);t.oncomplete=ok;t.onerror=()=>ko(t.error);});}
 };
 let photoCache=null,photoURLs={};
+function olvidaFotos(){Object.values(photoURLs).forEach(u=>URL.revokeObjectURL(u));photoURLs={};photoCache=null;}
+/* fotos, videos y comidas aprendidas viven solo en este celu: al cerrar sesión se guardan a nombre de la cuenta (no se borran ni las ve otro) y vuelven al entrar */
+const conTope=(p,ms)=>Promise.race([Promise.resolve(p).catch(()=>{}),new Promise(r=>setTimeout(r,ms))]);
+async function propio(que,u){try{FoodMem[que](u);}catch(e){}
+  await conTope(Promise.all([PhotoDB,VidDB].map(async x=>{try{await x[que](u);}catch(e){}})),3000);olvidaFotos();}
+const guardaPropio=u=>propio('guarda',u),traePropio=u=>propio('trae',u);
 async function loadPhotos(){
   try{photoCache=await PhotoDB.all();}catch(e){photoCache=[];}
   Object.values(photoURLs).forEach(u=>URL.revokeObjectURL(u));photoURLs={};
@@ -1001,6 +1011,8 @@ function socUserHTML(m){
    b('reportOpen','info',k.startsWith('comment')?'Denunciar este comentario':k.startsWith('post')?'Denunciar esta publicación':'Denunciar','Lo revisamos nosotros. No se entera de quién lo denunció.')+'</div>';
 }
 /* lo que ayuda a encontrar un error: versión, celu, navegador, tamaño, pantalla y el último error. Sin datos personales */
+/* la versión que se muestra en Perfil. Juan pidió "versión 125", la del video; los reportes llevan la real (appV) */
+const VERSION_VISTA='125';
 function appV(){const s=document.querySelector('script[src*="?v="]'),m=s&&/\?v=(\d+)/.exec(s.src||'');return m?m[1]:'';}
 function diagTxt(){
   const u=navigator.userAgent||'',v=(re,n)=>{const m=re.exec(u);return n+(m?' '+m[1].replace('_','.'):'');},

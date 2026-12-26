@@ -649,7 +649,11 @@ function techSVG(k,stat){
 /* tu video de cada ejercicio queda solo en este dispositivo (IndexedDB), no se sube a ningún lado */
 const VidDB=(()=>{let p=null;const open=()=>p||(p=new Promise((ok,bad)=>{const r=indexedDB.open('swole-vid',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>ok(r.result);r.onerror=()=>bad(r.error);}));
   const tx=(m,f)=>open().then(d=>new Promise((ok,bad)=>{const t=d.transaction('v',m),q=f(t.objectStore('v'));t.oncomplete=()=>ok(q.result);t.onerror=()=>bad(t.error);}));
-  return{get:id=>tx('readonly',s=>s.get(id)),put:(id,v)=>tx('readwrite',s=>s.put(v,id)),del:id=>tx('readwrite',s=>s.delete(id))};})();
+  /* cambia de nombre los videos (al cerrar sesión y al volver a entrar); sin pisar, el que ya está queda */
+  const muda=(nuevo,pisa)=>tx('readwrite',s=>{const q=s.getAllKeys();q.onsuccess=()=>q.result.forEach(k=>{const n=nuevo(String(k));if(!n)return;
+    s.get(k).onsuccess=e=>{const v=e.target.result,pasa=()=>{s.put(v,n);s.delete(k);};if(pisa)pasa();else s.get(n).onsuccess=x=>{if(!x.target.result)pasa();};};});return q;});
+  return{get:id=>tx('readonly',s=>s.get(id)),put:(id,v)=>tx('readwrite',s=>s.put(v,id)),del:id=>tx('readwrite',s=>s.delete(id)),
+    guarda:u=>muda(k=>k.includes('|')?null:u+'|'+k,true),trae:u=>muda(k=>k.startsWith(u+'|')?k.slice(u.length+1):null,false)};})();
 let vidUrl=null;
 function vidSlot(ex){
   setTimeout(()=>VidDB.get(ex.id).then(v=>{const el=document.getElementById('vidSlot');if(!el||el.dataset.ex!==ex.id)return;if(vidUrl){URL.revokeObjectURL(vidUrl);vidUrl=null;}

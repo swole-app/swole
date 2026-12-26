@@ -692,14 +692,32 @@ const ACTIONS={
   welNext(){const m=S.modal;if(m.step<WEL.length-1){m.step++;renderModal();}else{db.settings.welcomed=1;save();openProfile();}},
   /* entrar con tu cuenta: el login se abre encima; si lo cerrás, volvés a la bienvenida donde estabas */
   welLogin(){if(!S.modal||S.modal.t!=='onb')ACTIONS.startOnb();ACTIONS.loginOpen();},
-  startOnb(){warmPhotos();S.modal={t:'onb',step:db.settings.welcomed?ONB_SLIDES.length:0,d:{sex:'m',goal:'recomp',sports:[],nick:''}};render();},
-  loginOpen(v){S.m2={t:'login',d:{email:(Sync.user()||{}).email||'',pw:'',mode:v==='up'?'up':'in',busy:false}};render();},
+  startOnb(){warmPhotos();S.modal={t:'onb',step:db.settings.welcomed&&(Sync.user()||!Sync.mail())?ONB_SLIDES.length:0,d:{sex:'m',goal:'recomp',sports:[],nick:''}};render();},
+  loginOpen(v){S.m2={t:'login',d:{email:(Sync.user()||{}).email||Sync.mail(),pw:'',mode:v==='up'?'up':'in',busy:false}};render();},
   loginMode(v){const d=S.m2.d;d.mode=v;d.pw='';renderModal();const i=document.querySelector('#modal2 input');if(i)i.focus();},
   loginGo(){Sync.loginGo();},
   loginResend(){const d=S.m2.d;d.mode='resend';Sync.loginGo().then(()=>{if(S.m2&&S.m2.d===d&&d.mode==='resend'){d.mode='in';renderModal();}});},
   syncNow(){Sync.run(true);},
-  logoutAsk(){S.m2={t:'confirm',title:'Cerrar sesión',msg:'Tus datos quedan en este dispositivo y en la nube. Este dispositivo deja de sincronizarse hasta que vuelvas a entrar.',act:'logoutGo',ok:'Cerrar sesión'};render();},
-  logoutGo(){Sync.logout();S.m2=null;render();toast('Sesión cerrada');},
+  logoutAsk(){if(db.active)return toast('Tenés un entreno en curso: terminalo o descartalo antes de cerrar sesión');S.m2={t:'salir',busy:false,err:''};render();},
+  /* cerrar sesión: primero sube lo que falte; recién con todo en la nube limpia el celu y vuelve al inicio con el mail puesto */
+  async logoutGo(){
+    const m=S.m2;if(!m||m.t!=='salir'||m.busy)return;
+    m.busy=true;m.err='';renderModal();saveNow();
+    const ok=await Promise.race([Sync.flush(),new Promise(r=>setTimeout(()=>r(false),20000))]);
+    if(S.m2!==m)return;
+    const u=Sync.user();
+    if(!u){S.m2=null;render();return;}
+    if(!ok){m.busy=false;m.err=navigator.onLine?'No pude guardar tus últimos cambios en la nube. No cerré la sesión para que no los pierdas: probá de nuevo en un rato.':'Estás sin conexión. No cerré la sesión para que no pierdas tus últimos cambios: probá de nuevo con internet.';renderModal();return;}
+    await guardaPropio(u.id);
+    if(S.m2===m&&(db.settings.push||{}).on)await conTope(Push.disable(),4000);
+    /* tocó Cancelar mientras tanto: todo vuelve a su lugar */
+    if(S.m2!==m){await traePropio(u.id);render();return;}
+    const st={welcomed:1};['theme','big'].forEach(f=>{if(db.settings[f]!==undefined)st[f]=db.settings[f];});
+    Sync.logout();Store.wipe();db=normalize({settings:st});snap=syncKeys(db);Store.save(db);
+    S.m2=S.modal=S.picker=S.pf=S.social=null;S.sessOpen=false;S.q='';S.grp='';S.fd=null;
+    goTab('inicio');endRest(false);applyTheme();applyPrefs();scArriba();
+    ACTIONS.startOnb();ACTIONS.loginOpen();toast('Sesión cerrada. Tus datos quedaron en tu cuenta');
+  },
   restAdd(v){
     if(!S.rest)return;
     S.rest.end+=(+v)*1000;if(+v>0)S.rest.total+=(+v);

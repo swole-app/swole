@@ -636,8 +636,12 @@ function accountHTML(){
   if(!u)return '<div><h4 style="margin-bottom:4px">Cuenta y sincronización</h4><p class="mut sm-t" style="margin-bottom:10px">Entrá con tu email para guardar todo en la nube y usar Swole en el celular y la compu a la vez.</p><div class="g2"><button class="btn pri" data-a="loginOpen" data-v="up">'+ic('cloud',16)+' Crear cuenta</button><button class="btn line" data-a="loginOpen">Ya tengo cuenta</button></div></div>';
   const txt={busy:'Sincronizando…',ok:'Sincronizado '+agoTxt(st.at),off:'Sin conexión: se sincroniza cuando vuelva internet',err:'No se pudo sincronizar'+(st.msg?': '+st.msg:''),idle:'Esperando para sincronizar'}[st.s]||'';
   const col=st.s==='ok'?'var(--ok)':st.s==='err'?'var(--bad)':'var(--mut)';
-  return '<div><h4 style="margin-bottom:4px">Cuenta y sincronización</h4><p class="sm-t" style="margin-bottom:2px">Conectado como <b>'+esc(u.email||'')+'</b></p><p class="sm-t" id="syncTxt" style="color:'+col+';margin-bottom:10px">'+esc(txt)+'</p>'+
-   '<div class="g2"><button class="btn sm" data-a="syncNow">'+ic('cloud',16)+' Sincronizar</button><button class="btn sm" data-a="logoutAsk">Cerrar sesión</button></div><button class="del-acc" data-a="delAccAsk">Eliminar mi cuenta</button></div>';
+  return '<div><h4 style="margin-bottom:4px">Sincronización</h4><p class="sm-t" style="margin-bottom:2px">Conectado como <b>'+esc(u.email||'')+'</b></p><p class="sm-t" id="syncTxt" style="color:'+col+';margin-bottom:10px">'+esc(txt)+'</p>'+
+   '<button class="btn sm wide" data-a="syncNow">'+ic('cloud',16)+' Sincronizar</button></div>';
+}
+/* lo último de Perfil: salir y, abajo, eliminar */
+function salirCard(){
+  return Sync.user()?'<div class="card" id="salirCard"><h3>Cuenta</h3><button class="btn wide" data-a="logoutAsk">Cerrar sesión</button><button class="btn wide bad line" data-a="delAccAsk">Eliminar mi cuenta</button></div>':'';
 }
 function agoTxt(t){if(!t)return '';const s=Math.round((Date.now()-t)/1000);if(s<60)return 'recién';if(s<3600)return 'hace '+Math.round(s/60)+' min';if(s<86400)return 'hace '+Math.round(s/3600)+' h';return 'el '+shortDate(t);}
 const LOGIN_T={in:'Entrar',up:'Crear cuenta',forgot:'Recuperar contraseña',newpw:'Contraseña nueva',sent:'Revisá tu email'};
@@ -783,6 +787,9 @@ function modalBody(m,l2){
     case 'report':return sheet(m.d.bug?'Reportar un problema':m.d.kind==='other'?'Contacto y pedidos':'Denunciar',reportHTML(m.d),{l2:true});
     case 'blocked':return sheet('Bloqueados',blockedHTML(m),{l2:true});
     case 'delacc':return sheet('Eliminar mi cuenta','<p>Se borra <b>para siempre</b>: tu cuenta, todos tus datos en la nube, tus amigos, solicitudes, torneos y recordatorios. También se borra lo que hay en este dispositivo.</p><p class="mut sm-t">No se puede deshacer. Si querés conservar algo, antes hacé una copia en Perfil → Copia de seguridad. Después podés crear una cuenta nueva con el mismo mail.</p><label class="field"><span>Escribí <b>ELIMINAR</b> para confirmar</span><input id="delAccIn" type="text" autocomplete="off" autocapitalize="characters" placeholder="ELIMINAR"></label><div class="g2"><button class="btn" data-a="close" data-v="m2">Cancelar</button><button class="btn bad" data-a="delAccGo"'+(m.busy?' disabled':'')+'>'+(m.busy?'Borrando…':'Eliminar para siempre')+'</button></div>',{l2:true});
+    case 'salir':return sheet('Cerrar sesión',(m.err?'<div class="warn" role="alert">'+esc(m.err)+'</div>':'<p>Primero guardo todo en tu cuenta y después lo saco de este dispositivo. Cuando vuelvas a entrar, está todo.</p>')+
+      '<p class="mut sm-t">Tus fotos y videos no se suben: quedan guardados en este dispositivo y los volvés a ver al entrar con esta cuenta.'+((db.settings.push||{}).on?' Los recordatorios de este dispositivo se apagan.':'')+(pfDirty()?' Los cambios del perfil que no guardaste se pierden.':'')+'</p>'+
+      '<div class="g2"><button class="btn" data-a="close" data-v="m2">Cancelar</button><button class="btn pri" data-a="logoutGo"'+(m.busy?' disabled aria-busy="true"':'')+'>'+(m.busy?'Guardando…':m.err?'Reintentar':'Cerrar sesión')+'</button></div>',{l2:true});
     case 'progs':return sheet('Programas',progsHTML(m.d||{}),{l2:true});
     case 'music':return sheet('Música',musicPickHTML(),{l2:true});
     case 'notif':return sheet('Avisos',notifHTML(),{l2:true});
@@ -970,7 +977,7 @@ function viewPerfil(){
   h+=pushCard();
   h+=prefsCard();
   return h+'<div class="card"><div class="hd"><div><h3>Deportes y semana</h3><span class="mut sm-t">Lo usan tus rutinas, la recuperación y las calorías</span></div></div><div class="mbody">'+(db.profile?weekEditor():'')+'</div></div><div class="card"><div class="mbody">'+profileHTML(S.pf)+'</div></div><div class="card row"><div class="grow"><b>Tema</b><br><span class="mut sm-t">'+(effTheme()==='dark'?'Oscuro':'Claro')+'</span></div><button class="btn sm" data-a="theme">'+ic(effTheme()==='dark'?'sun':'moon',16)+' Cambiar</button></div>'+
-   '<div class="card row"><div class="grow"><b>¿Algo anda mal?</b><br><span class="mut sm-t">Contanos qué pasó'+(appV()?' · Swole v'+appV():'')+'</span></div><button class="btn sm" data-a="contactOpen" data-v="bug">'+ic('flag',16)+' Reportar</button></div>';
+   '<div class="card row"><div class="grow"><b>¿Algo anda mal?</b><br><span class="mut sm-t">Contanos qué pasó</span><br><span class="mut sm-t">Swole, versión '+VERSION_VISTA+'</span></div><button class="btn sm" data-a="contactOpen" data-v="bug">'+ic('flag',16)+' Reportar</button></div>'+salirCard();
 }
 const VIEWS={inicio:viewInicio,entrenar:viewEntrenar,niveles:viewNiveles,nutri:viewNutri,perfil:viewPerfil};
 function render(){RC={};try{render0();}finally{RC=null;}}

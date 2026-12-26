@@ -1114,7 +1114,7 @@ small{line-height:1.35}
 .msheet.full .al .td-det{background:var(--surf);margin:0 10px 10px}
 @media (prefers-reduced-motion:reduce){.ar.crece .ar-s,.ar.crece .ar-n,.ar-n.brota,.ar-s .brota,.ar-n.avail .ar-c::after{animation:none}}
 .mark-cap{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:10px 12px;border-radius:14px;font-size:13.5px;background:color-mix(in srgb,var(--acc) 14%,var(--raise));color:var(--text)}
-.del-acc{display:block;margin:12px auto 0;background:none;border:0;color:var(--bad,#FF5A6A);font:600 13.5px var(--f-b);text-decoration:underline;padding:6px}
+#salirCard .btn{margin-top:10px}
 /* v48: encimados y cortes en pantallas chicas */
 .push-at{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
 .push-at input{width:100%;min-width:0;font-size:17px}
