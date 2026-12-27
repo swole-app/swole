@@ -40,7 +40,7 @@ module.exports={T,list:[
 
 /* v129: cartel para instalar, según el celu */
 const UA=u=>`Object.defineProperty(navigator,'userAgent',{configurable:true,get:()=>'${u}'});`,AND='Mozilla/5.0 (Linux; Android 15; Pixel 8) Chrome/140.0 Mobile Safari/537.36';
-module.exports.list.push(['i_ios',`Sync.user=()=>({id:'me',email:'a@b.c'});ACTIONS.instOpen()`],['i_ios_sin',`ACTIONS.instOpen()`],['i_and',UA(AND)+`ACTIONS.instOpen()`],
+module.exports.list.push(['i_ios',`Sync.user=()=>({id:'me',email:'a@b.c'});ACTIONS.instOpen()`],['i_legal',`S.m2={t:'legal'};render()`],['i_ios_sin',`ACTIONS.instOpen()`],['i_and',UA(AND)+`ACTIONS.instOpen()`],
 ['i_and_boton',UA(AND)+`{const e=new Event('beforeinstallprompt');window.dispatchEvent(e);}ACTIONS.instOpen()`],['i_insta',UA('Mozilla/5.0 (iPhone; CPU iPhone OS 18_5) Mobile/15E148 Instagram 400.0')+`ACTIONS.instOpen()`],
 ['i_nuevo',`db=normalize(null);db.settings.look2=1;MEMO=null;DATA_V++;S.modal={t:'onb',step:0,d:{sex:'m',goal:'recomp',sports:[],nick:''}};ACTIONS.instOpen()`]);
 /* v120 */

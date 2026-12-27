@@ -379,7 +379,7 @@ function patsOf(id){const s=new Set();Object.values(POOL).forEach(P=>Object.keys
 function similarEx(id,ctx){
   const src=exById(id);if(!src)return[];ctx=ctx||{};
   const sp=patsOf(id),skip=new Set(ctx.skip||[]),BW=['Peso corporal','Barra fija','Paralelas','Anillas','Barra vertical','Cajón','Banda'];
-  const okEq=e=>!ctx.eq||ctx.eq==='gym'||(BW.includes(e.eq)&&!(ctx.eq==='bw'&&!genPrefs().goals.includes('cali')&&sinBarras(e)))||(ctx.eq==='dumb'&&/Mancuerna|Kettlebell/.test(e.eq));
+  const okEq=e=>!ctx.eq||ctx.eq==='gym'||(BW.includes(e.eq)&&!(ctx.eq==='bw'&&sinBarras(e)))||(ctx.eq==='dumb'&&/Mancuerna|Kettlebell/.test(e.eq));
   const ov=(a,b)=>a.filter(x=>b.includes(x)).length;
   return allEx().filter(e=>e.id!==id&&!e.hidden&&!e.sport&&(!e.power||src.power)&&(!e.joint||src.joint)&&!skip.has(e.id)&&!!e.time===!!src.time&&okEq(e)&&!(ctx.inj&&ctx.inj.length&&injBad(e.id,'',ctx.inj)))
     .map(e=>{const pp=ov(src.p,e.p),ps=ov(src.p.concat(src.s),e.p.concat(e.s)),pt=[...patsOf(e.id)].some(k=>sp.has(k));
@@ -556,7 +556,10 @@ const SPORTS={
      calentamiento automático y subir de a poco. */
 const GEN_GOALS={hip:{n:'Ganar músculo',i:'muscle',rest:120},fuerza:{n:'Ganar fuerza',i:'dumb',rest:180},dep:{n:'Rendir en mi deporte',i:'trophy',rest:120},
   cali:{n:'Calistenia',i:'acro',rest:120},pl:{n:'Powerlifting',i:'weight',rest:180},grasa:{n:'Bajar grasa',i:'flame',rest:75},salud:{n:'Estar en forma',i:'heart',rest:90}};
-const GEN_EQ={gym:'Gimnasio completo',dumb:'Mancuernas en casa',bw:'Sin equipo (barra fija y piso)'};
+const GEN_EQ={gym:'Gimnasio completo',dumb:'Mancuernas en casa',bw:'Solo barra fija y piso'};
+/* en calistenia lo que cambia es si hay paralelas o banco; el powerlifting siempre va con barra y discos */
+const eqOpts=gs=>gs.includes('pl')?null:gs.includes('cali')?{gym:'Barra, paralelas y banco',bw:GEN_EQ.bw}:GEN_EQ;
+const eqDe=(gs,eq)=>gs.includes('pl')?'gym':eq==='bw'?'bw':gs.includes('cali')?'cali':GEN_EQ[eq]?eq:'gym';
 const GEN_LVL={beg:'Principiante',int:'Intermedio',adv:'Avanzado'};
 /* lesiones o molestias: patrones, músculos principales y ejercicios puntuales que cargan esa zona */
 const INJ={hom:{n:'Hombro',pat:['vpush','lateral','fly'],m:['hombros'],ids:['dips','benchdip','ringdip','bench','incbench','muscleup','skull','pikepush','wallhs','freehs','hspu','freehspu','pppush','pllean','tuckpl','advpl','straddlepl','fullpl','planchepush','skincat','tuckbl','advbl','straddlebl','fullbl','russiandip','impdip','declbench','incdbpress','chestpress','ohtri','kickback']},
@@ -675,7 +678,7 @@ function genPlan(d){
   if((d.goals||[]).includes('pl'))return plPlan(d);
   const p=db.profile||{},age=p.age||25,eq=d.eq||'gym',lvl=d.lvl||'beg',gs=(d.goals&&d.goals.length?d.goals:['hip']),prim=primGoal(gs);
   const onlyCali=gs.includes('cali'),skills=(d.skills||[]).filter(f=>TREE.some(b=>b.f===f)),mins=+d.min||0;
-  const pool=POOL[onlyCali?'cali':eq]||POOL.gym;
+  const pool=POOL[eqDe(gs,eq)];
   const lvlI={beg:0,int:1,adv:2}[lvl],inj=(d.inj||[]).filter(k=>INJ[k]),bad=(id,pt)=>injBad(id,pt,inj);
   const wk=weekGymDays(),actDays=[0,1,2,3,4,5,6].filter(x=>dayInfo(x).type);
   const days=wk.length?wk:genDays(+d.days||3,actDays),n=days.length;
@@ -762,7 +765,7 @@ function rankStairs(){
 }
 function genHTML(d){
   const st='<div class="steps">'+[1,2,3,4].map(i=>'<i class="'+(d.step>=i?'on':'')+'"></i>').join('')+'</div>';
-  const opt=(f,obj)=>'<div class="opt">'+Object.keys(obj).map(k=>{const o=obj[k],on=d[f]===k;
+  const opt=(f,obj,cur)=>'<div class="opt">'+Object.keys(obj).map(k=>{const o=obj[k],on=(cur||d[f])===k;
     return '<button class="'+(on?'on':'')+'" data-a="genSet" data-f="'+f+'" data-v="'+k+'" aria-pressed="'+on+'">'+(o.i?ic(o.i,18):'')+esc(o.n||o)+'</button>';}).join('')+'</div>';
   const nav=(back,next,lbl)=>'<div class="'+(back?'g2 ':'')+'stick">'+(back?'<button class="btn" data-a="genStep" data-v="'+back+'">Atrás</button>':'')+'<button class="btn pri'+(back?'':' wide')+'" data-a="genStep" data-v="'+next+'">'+(lbl||'Siguiente')+'</button></div>';
   if(d.step===1){d.sports=(db.profile&&db.profile.sports||[]).slice();return st+'<h4>Tus deportes y tu semana</h4><p class="mut sm-t">Tus deportes y qué días entrenás. Se guarda en tu perfil.</p>'+weekEditor()+nav(0,2);}
@@ -776,7 +779,7 @@ function genHTML(d){
      :'<h4>¿Cuántos días por semana vas a entrenar?</h4><div class="opt">'+[2,3,4,5,6].map(n=>'<button class="'+(+d.days===n?'on':'')+'" data-a="genSet" data-f="days" data-v="'+n+'">'+n+' días</button>').join('')+'</div>')+
     '<h4>¿Cuánto tiempo tenés por sesión?</h4><div class="opt">'+[30,45,60,75,90,120].map(n=>'<button class="'+(+d.min===n?'on':'')+'" data-a="genSet" data-f="min" data-v="'+n+'">'+(n>=120?'2 h':n+' min')+'</button>').join('')+'</div>'+
     '<div class="min-step"><button class="ib" data-a="genMin" data-v="-5" aria-label="5 minutos menos">'+ic('minus',18)+'</button><div class="grow tc"><b>'+(+d.min||60)+' min</b><span class="mut sm-t">'+(+d.min<40?'Lo justo: básicos y poco más':+d.min>=90?'Sobra: más accesorios y habilidades':'Tiempo normal')+'</span></div><button class="ib" data-a="genMin" data-v="5" aria-label="5 minutos más">'+ic('plus',18)+'</button></div>'+
-    (onlyCali?'<p class="mut sm-t">Elegiste solo calistenia: la rutina va con peso corporal, barra y paralelas.</p>':'<h4>¿Con qué entrenás?</h4>'+opt('eq',GEN_EQ))+'<h4>¿Qué nivel tenés?</h4>'+opt('lvl',GEN_LVL)+
+    (eqOpts(d.goals)?'<h4>¿Con qué entrenás?</h4>'+opt('eq',eqOpts(d.goals),onlyCali&&d.eq!=='bw'?'gym':d.eq):'<p class="mut sm-t">El powerlifting va con barra y discos.</p>')+'<h4>¿Qué nivel tenés?</h4>'+opt('lvl',GEN_LVL)+
      '<h4>¿Tenés alguna lesión o molestia?</h4><p class="mut sm-t">Tocá la zona y la rutina evita lo que la carga. Si duele, que te vea un profesional.</p><div class="chips">'+Object.keys(INJ).map(k=>'<button class="chip '+((d.inj||[]).includes(k)?'on':'')+'" data-a="genTog" data-f="inj" data-v="'+k+'">'+INJ[k].n+'</button>').join('')+'</div>'+nav(2,4,'Armar mi rutina');}
   const plan=d.plan||[],v=plan.vol||{},gs=plan.gs||d.goals,[mn,mx]=volTarget(gs);
   return st+'<p class="mut sm-t">'+d.goals.map(g=>GEN_GOALS[g].n).join(' + ')+(d.sports.length?' · para '+esc(d.sports.map(k=>SPORTS[k].n).join(' y ')):'')+' · '+plan.length+' días por semana.</p>'+

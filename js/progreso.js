@@ -290,7 +290,7 @@ const heavyEq=ex=>!ex.time&&!ex.sk&&ex.st&&!/Peso corporal|Barra fija|Paralelas|
 function todayPlan(seed){
   const r=recovery(),p=db.profile||{},age=p.age||25,P=genPrefs(),gs=P.goals,onlyCali=gs.includes('cali');
   const dow=new Date().getDay(),dT=dayInfo(dow),dM=dayInfo((dow+1)%7);
-  const pool=POOL[onlyCali?'cali':P.eq]||POOL.gym;
+  const pool=POOL[eqDe(gs,P.eq)];
   const musOf=pt=>{const ex=exById((pool[pt]||[])[0]);return ex?ex.p:[];};
   const cands=onlyCali?['skPush','skPull','skLegs']:['fullA','fullB','upA','upB','lowA','lowB','push','pull','legs'];
   /* puntaje de cada tipo de día: músculos frescos suman, los cansados restan; piernas no antes de un partido */
@@ -453,7 +453,7 @@ function skillPlan(id){
   if(si>0){const pv=st[si-1],d=dose(pv.n,pv.best,false);items.push({ex:pv.n.id,sets:d[0],reps:Math.max(d[1],pv.n.time?15:5)});}
   const reqs=(XREQ[step.n.id]||[]).concat(si!==ti?(XREQ[id]||[]):[]).filter(([rid,t])=>bestRep(rid)<t);
   reqs.forEach(([rid,t])=>{const e=exById(rid);if(!e||items.some(x=>x.ex===rid))return;const bb=bestRep(rid);items.push({ex:rid,sets:4,reps:e.time?Math.max(10,Math.round((bb||t*.5)*.8)):Math.max(3,Math.round((bb||t*.5)*.75))});});
-  (SK_ACC[b.f]||[]).forEach(a=>{const aid=bw&&BW_ALT[a]?BW_ALT[a]:a==='dips'&&bw&&!P.goals.includes('cali')?'pushup':a,e=exById(aid);if(!e||items.some(x=>x.ex===aid))return;items.push({ex:aid,sets:3,reps:e.time?40:LOWER.includes(e.p[0])?10:8});});
+  (SK_ACC[b.f]||[]).forEach(a=>{const aid=bw&&BW_ALT[a]?BW_ALT[a]:a==='dips'&&P.eq==='bw'?'pushup':a,e=exById(aid);if(!e||items.some(x=>x.ex===aid))return;items.push({ex:aid,sets:3,reps:e.time?40:LOWER.includes(e.p[0])?10:8});});
   const tg=st[ti].n.ex,from=si>0?st[si-1].n.ex:null;
   const gap=Math.max(1,(tg.sk?tg.sk.b:4)-(from&&from.sk?from.sk.b:from?3:0));
   return{target:id,tg,b,path:st.slice(si,ti+1),done:st.slice(0,si),step:step.n,stepBest:step.best,items:items.slice(0,6),weeks:[Math.max(3,Math.round(gap*1.5)),Math.max(5,Math.round(gap*3))]};
@@ -636,8 +636,7 @@ function skillsMastered(){const out=[];branches().filter(b=>!b.x).forEach(b=>b.n
 /* lo que ven tus amigos: rangos y niveles (ya ajustados por tu peso, edad y sexo), nunca tu peso, edad ni mail */
 function publicSummary(){
   const ov=overall(),st=cardStats(),gl=groupLevels(),lifts={};
-  rankedList().slice(0,24).forEach(x=>{const v=Math.max(-1,x.info.L+clamp(x.info.pct,0,.999));const o={v:Math.round(v*100)/100};
-    if(x.ex.st&&!x.ex.sk&&db.profile&&db.profile.weight)o.r=Math.round(x.b.e/db.profile.weight*100)/100;lifts[x.ex.id]=o;});
+  rankedList().slice(0,24).forEach(x=>{const v=Math.max(-1,x.info.L+clamp(x.info.pct,0,.999));/* sin "veces tu peso": con los kilos de una publicación se podía sacar cuánto pesás */lifts[x.ex.id]={v:Math.round(v*100)/100};});
   const groups={};Object.keys(gl).forEach(g=>{if(gl[g])groups[g]=Math.round(gl[g].v*100)/100;});
   return{v:1,ovr:ov?{L:ov.L,p:Math.round(ov.pct*100)/100}:null,pctl:ov?pctFromV(ov.L+ov.pct):null,card:st,groups,lifts,sk:skillsMastered(),
     season:seasonStats(),ev:(db.settings.ev||[]).slice(0,20),streak:streak(),sports:(db.profile&&db.profile.sports)||[],goal:db.settings.skillGoal?db.settings.skillGoal.id:null};
@@ -849,8 +848,8 @@ function friendsHTML(m){
   if(tab==='rank'){
     const met=m.met||'ovr',rows=rankRows(met);
     body='<div class="chips" style="margin:4px 0 12px">'+RANK_OPTS.filter(o=>o[0]!=='season').map(([k,n])=>'<button class="chip '+(met===k?'on':'')+'" data-a="socMet" data-v="'+k+'">'+n+'</button>').join('')+'</div>'+
-     (rows.length?'<div class="lb">'+rows.map((x,i)=>{const d=x.r.data||{},L=met==='ovr'||met==='OVR'?(d.ovr?d.ovr.L:-1):Math.floor(x.v),li=d.lifts&&d.lifts[met];
-       const val=met==='OVR'?'<b>'+(+x.v||0)+'</b> pts':met==='ovr'?lvlSpan(L)+(d.pctl?'<small>Top '+(100-d.pctl)+' %</small>':''):lvlSpan(Math.max(-1,Math.floor(x.v)))+(li&&li.r?'<small>'+num(li.r,2)+'× su peso</small>':'');
+     (rows.length?'<div class="lb">'+rows.map((x,i)=>{const d=x.r.data||{},L=met==='ovr'||met==='OVR'?(d.ovr?d.ovr.L:-1):Math.floor(x.v);
+       const val=met==='OVR'?'<b>'+(+x.v||0)+'</b> pts':met==='ovr'?lvlSpan(L)+(d.pctl?'<small>Top '+(100-d.pctl)+' %</small>':''):lvlSpan(Math.max(-1,Math.floor(x.v)));
        return '<button class="lb-r'+(x.me?' me':'')+'" data-a="socCard" data-v="'+x.r.user_id+'"><span class="lb-n">'+(i+1)+'</span>'+badge(L,36)+'<span class="grow"><b>'+esc(x.r.nick||'Atleta')+(x.me?' <span class="tag">vos</span>':'')+'</b></span><span class="lb-v">'+val+'</span></button>';}).join('')+'</div>'
       :'<p class="mut sm-t">Nadie cargó este ejercicio todavía.</p>')+
      '<p class="mut sm-t" style="margin-top:10px">Se compara el nivel, que ya está ajustado por peso, edad y sexo: así es justo entre cuerpos distintos.</p>'+nf0;

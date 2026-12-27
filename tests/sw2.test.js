@@ -38,7 +38,7 @@ function bienvenida(run, d) {
 }
 test('bienvenida: corregir edad, peso y apodo después de crear el perfil se guarda', () => {
   const run = app(false);
-  bienvenida(run, { nick: 'Juan', age: 16, height: 175, weight: 70, goals: ['fuerza'] });
+  bienvenida(run, { nick: 'Juan', age: 16, height: 175, weight: 70, goals: ['fuerza'], eq: 'gym' });
   for (let k = 0; k < 4; k++) run('ACTIONS.onbNext()');       // q0..q3: crea el perfil
   assert.equal(run('db.profile.weight'), 70);
   run('ACTIONS.onbBack();ACTIONS.onbBack();');                // vuelve a "altura y peso"
@@ -52,7 +52,7 @@ test('bienvenida: corregir edad, peso y apodo después de crear el perfil se gua
 });
 test('bienvenida: si el perfil vino de la nube (entraste a mitad de camino), no se pisa', () => {
   const run = app(false);
-  bienvenida(run, { nick: 'x', age: 30, height: 170, weight: 60, goals: ['fuerza'] });
+  bienvenida(run, { nick: 'x', age: 30, height: 170, weight: 60, goals: ['fuerza'], eq: 'gym' });
   for (let k = 0; k < 3; k++) run('ACTIONS.onbNext()');
   run('db.profile=' + JSON.stringify(Object.assign({}, PERFIL, { nick: 'nube', weight: 82, sex: 'f' })));
   run('ACTIONS.onbNext()');                                    // q3 con perfil que no creó la bienvenida

@@ -280,16 +280,18 @@ const ACTIONS={
     if(q===2&&!(+d.height>=120&&+d.height<=230))return toast('Poné una altura entre 120 y 230 cm');
     if(q===2&&!(+d.weight>=30&&+d.weight<=250))return toast('Poné un peso entre 30 y 250 kg');
     if(q===3&&!(d.goals||[]).length)return toast('Elegí al menos un objetivo');
-    if(q===3&&!d.eq&&!d.goals.includes('cali')){const e=document.querySelector('#modal .onb-q');if(e)e.scrollIntoView({block:'start'});return toast('Falta con qué entrenás: elegí una opción');}
+    if(q===3&&eqOpts(d.goals)&&!eqOpts(d.goals)[d.eq]){const e=document.querySelector('#modal .onb-q');if(e)e.scrollIntoView({block:'start'});return toast('Falta con qué entrenás: elegí una opción');}
     if(q===4&&weekPend().length)return toast(weekPendMsg());
     if(q===3&&!db.profile){const g=d.goals,goal=g.includes('grasa')?(g.some(x=>x==='hip'||x==='fuerza')?'recomp':'cut'):(g.includes('hip')||g.includes('fuerza'))?'bulk':'recomp';
-      db.profile={sex:d.sex,age:Math.round(+d.age),height:Math.round(+d.height),weight:+d.weight,goal,nick:String(d.nick).trim().slice(0,20),sports:[],week:{},activity:'auto'};setWeight(+d.weight);db.settings.welcomed=1;db.settings.gen={goals:g.slice(),eq:d.eq||'gym',lvl:'beg'};m.made=1;save();}
+      db.profile={sex:d.sex,age:Math.round(+d.age),height:Math.round(+d.height),weight:+d.weight,goal,nick:String(d.nick).trim().slice(0,20),sports:[],week:{},activity:'auto'};setWeight(+d.weight);db.settings.welcomed=db.settings.onbP=1;db.settings.gen={goals:g.slice(),eq:eqOpts(g)?d.eq:'gym',lvl:'beg'};m.made=1;save();}
     else if(q===3&&db.profile){
       /* volviste atrás y corregiste algo: si el perfil lo creó esta bienvenida, se actualiza (si vino de la nube al entrar, no se pisa) */
       if(m.made){const p=db.profile,w=+d.weight;Object.assign(p,{sex:d.sex,age:Math.round(+d.age),height:Math.round(+d.height),nick:String(d.nick).trim().slice(0,20)});if(w!==p.weight)setWeight(w);}
-      db.settings.gen=Object.assign({},db.settings.gen||{eq:'gym',lvl:'beg'},{goals:d.goals.slice()},d.eq?{eq:d.eq}:{});save();}
+      db.settings.gen=Object.assign({},db.settings.gen||{eq:'gym',lvl:'beg'},{goals:d.goals.slice()},!eqOpts(d.goals)?{eq:'gym'}:d.eq?{eq:d.eq}:{});save();}
     m.step++;renderModal();const i=document.querySelector('#modal .onb-in');if(i)setTimeout(()=>i.focus(),350);
   },
+  /* cerró la app a mitad de la bienvenida, con el perfil ya hecho: sigue desde "Tu semana" */
+  onbSigue(){const p=db.profile,g=db.settings.gen||{};warmPhotos();S.modal={t:'onb',step:ONB_SLIDES.length+4,made:1,d:{sex:p.sex,age:p.age,height:p.height,weight:p.weight,nick:p.nick||'',goal:p.goal,sports:[],goals:(g.goals||['hip']).slice(),eq:g.eq}};render();},
   onbBack(){const m=S.modal;if(m.step>0&&!(db.profile&&m.step>=ONB_SLIDES.length+6)){m.step--;renderModal();}},
   onbAcct(){ACTIONS.loginOpen('up');},
   onbGoal(v){const g=S.modal.d.goals=S.modal.d.goals||[],i=g.indexOf(v);if(i>=0)g.splice(i,1);else g.push(v);renderModal();},
@@ -436,6 +438,7 @@ const ACTIONS={
   socNewCode(){S.m2={t:'confirm',title:'Cambiar mi código',msg:'Tu código y tu link de invitación actuales dejan de andar. Tus amigos siguen siendo tus amigos.',act:'socNewCodeGo',ok:'Cambiar'};render();},
   socNewCodeGo(){S.m2=null;Social.newCode().then(c=>{render();toast('Tu código nuevo: '+c);}).catch(e=>toast(Social.errTxt(e)));},
   termsTog(v,el){if(S.m2&&S.m2.d)S.m2.d[v==='salud'?'salud':'ok']=!!(el&&el.checked);},
+  saludOk(){db.settings.salud={v:2,d:today()};save();S.m2=null;render();toast('Gracias: quedó anotado');},
   instOpen(){Inst.open();},
   instGo(){Inst.go();},
   instCopy(){Inst.copy();},
@@ -566,7 +569,7 @@ const ACTIONS={
   plates(v,el){const en=db.active.entries[+el.dataset.e],s=en.sets.find(x=>!x.done)||en.sets[en.sets.length-1]||{};S.m2={t:'plates',d:{kg:s.kg||'',bar:20,e:+el.dataset.e}};render();},
   platesOpen(){S.m2={t:'plates',d:{kg:'',bar:20,e:null}};render();},
   platesUse(){const d=S.m2.d,en=db.active&&db.active.entries[d.e];if(en)en.sets.forEach(s=>{if(!s.done)s.kg=+d.kg||0;});S.m2=null;save();render();toast('Peso puesto en las series que faltan');},
-  genOpen(){const ov=overall();S.m2={t:'gen',d:{step:1,sports:[],sdays:[],goals:genGoals0(),skills:genSkills0(),min:(db.settings.gen&&db.settings.gen.min)||60,days:3,inj:(db.settings.gen&&db.settings.gen.inj||[]).slice(),eq:'gym',lvl:!ov||ov.L<6?'beg':ov.L<12?'int':'adv',plan:null,seed:0,replace:true}};render();},
+  genOpen(){const ov=overall();S.m2={t:'gen',d:{step:1,sports:[],sdays:[],goals:genGoals0(),skills:genSkills0(),min:(db.settings.gen&&db.settings.gen.min)||60,days:3,inj:(db.settings.gen&&db.settings.gen.inj||[]).slice(),eq:genPrefs().eq==='home'?'gym':genPrefs().eq,lvl:!ov||ov.L<6?'beg':ov.L<12?'int':'adv',plan:null,seed:0,replace:true}};render();},
   genTog(v,el){const a=S.m2.d[el.dataset.f];const i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);if(!S.m2.d.sports.length)S.m2.d.sdays=[];renderModal();},
   genGoal(v){let g=S.m2.d.goals;
     /* powerlifting arma su propia semana: no se mezcla con los otros objetivos */

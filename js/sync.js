@@ -224,6 +224,7 @@ const Sync=(()=>{
       if(d.mode==='up'){
         const j=await req('/auth/v1/signup'+redir(),{method:'POST',body:{email,password:pw}});
         if(j&&j.access_token){setSess(j);d.busy=false;return afterLogin(true);}
+        saludSi();
         /* Supabase no avisa si el email ya existía: devuelve un usuario sin identidades */
         if(j&&Array.isArray(j.identities)&&!j.identities.length)throw Object.assign(new Error('x'),{code:'user_already_exists'});
         d.mode='sent';d.msg='Te mandamos un email a '+email+' para confirmar la cuenta. Tocá el link y después entrá acá con tu contraseña.';
@@ -237,12 +238,16 @@ const Sync=(()=>{
     }catch(e){toast(authMsg(e));}
     if(S.m2&&S.m2.d===d){d.busy=false;d.pw='';renderModal();}
   }
+  /* queda anotado qué versión de la política aceptó y cuándo */
+  const saludSi=()=>{db.settings.salud={v:2,d:today()};save();};
   async function afterLogin(nueva){
     S.m2=null;
     traePropio(sess.user.id);
     await run(false);
+    if(nueva)saludSi();
     /* si la cuenta se hizo en la bienvenida, falta el final, que arma las rutinas: antes se cerraba acá y quedaba sin plan */
     if(S.modal&&S.modal.t==='onb'&&S.modal.made&&db.profile&&!db.routines.length&&!db.logs.length&&(nueva||st.s==='ok'))S.modal.step=ONB_N-1;
+    else if(S.modal&&S.modal.t==='onb'&&!db.profile&&S.modal.step>ONB_SLIDES.length)S.modal.step=ONB_SLIDES.length;
     else if(S.modal&&(S.modal.t==='profile'&&!S.modal.d.age||S.modal.t==='onb')&&db.profile)S.modal=null;
     render();
     toast(st.s==='ok'?'Conectado: tus datos están en la nube':'Conectado. Se sincroniza cuando haya conexión');
@@ -281,6 +286,7 @@ try{render();}catch(e){console.error(e);}
 /* un error suelto no deja la app muda */
 {let errT=0;window.addEventListener('error',e=>{if(!e.message||!e.filename||e.filename.indexOf(location.origin)!==0||Date.now()-errT<8000)return;errT=Date.now();S.lastErr=e.message;try{toast('Algo falló. Si se repite, recargá la app.');}catch(x){}});}
 if(!db.profile)ACTIONS.startOnb();
+else if(db.settings.onbP&&!db.routines.length&&!db.logs.length&&!db.active)ACTIONS.onbSigue();
 /* la primera vez, cómo ponerla en la pantalla de inicio (nunca tapa un link: rutina, amigo, acceso directo o mail) */
 try{Inst.first(location.search,location.hash);}catch(e){console.error(e);}
 /* el resumen de la semana pasada se abre solo una vez por semana */
@@ -306,7 +312,9 @@ try{const q=new URLSearchParams(location.search),c=q.get('amigo');if(c&&/^[A-Za-
 if(Social.on())Social.load().then(()=>{if(S.tab==='inicio'&&!S.modal)render();}).catch(()=>{});
 /* si los datos se borraron de este dispositivo pero hay sesión, se recuperan de la nube */
 if(Sync.user())traePropio(Sync.user().id);
-if(Sync.user())Sync.run(false).then(()=>{if(db.profile&&S.modal&&S.modal.t==='profile'&&!S.modal.d.age){S.modal=null;render();}});
+if(Sync.user())Sync.run(false).then(()=>{if(db.profile&&S.modal&&S.modal.t==='profile'&&!S.modal.d.age){S.modal=null;render();}
+  /* cuentas de antes de la política 2: se avisa y se pide el permiso */
+  if(Sync.user()&&db.profile&&!db.settings.salud&&!S.m2&&!S.modal&&!S.sessOpen&&!db.active){S.m2={t:'legal'};render();}});
 /* Pide al navegador que no borre los datos (Safari los borra si la web no se usa por un tiempo) */
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 /* App instalable y offline */

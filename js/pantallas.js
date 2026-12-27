@@ -94,7 +94,7 @@ const ONB_N=ONB_SLIDES.length+7; /* 2 diapositivas + apodo + cuerpo + medidas + 
 function onbHTML(m){
   const s=m.step||0,d=m.d;
   const bars='<div class="onb-bars">'+Array.from({length:ONB_N},(_,k)=>'<i class="'+(k<=s?'on':'')+'"></i>').join('')+'</div>';
-  const back=s>0&&s<ONB_N?'<button class="ib flat onb-back" data-a="onbBack" aria-label="Atrás">'+ic('left')+'</button>':'';
+  const back=s>0&&s<ONB_N-1?'<button class="ib flat onb-back" data-a="onbBack" aria-label="Atrás">'+ic('left')+'</button>':'';
   let body='',btn='Siguiente',alt='';
   if(s<ONB_SLIDES.length){
     const w=ONB_SLIDES[s];
@@ -114,15 +114,15 @@ function onbHTML(m){
       '<div class="g2"><label class="onb-lbl">Altura<input class="onb-in" type="number" inputmode="numeric" min="120" max="230" placeholder="cm" value="'+esc(d.height||'')+'" data-i="onb" data-f="height"></label>'+
       '<label class="onb-lbl">Peso<input class="onb-in" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="kg" value="'+esc(d.weight||'')+'" data-i="onb" data-f="weight"></label></div>';
     else if(q===3){d.goals=d.goals||[];body='<h2 class="onb-t left">¿Qué querés lograr?</h2><p class="onb-p left">Podés elegir varios. Con esto armo tus rutinas y tus calorías.</p><div class="ptiles">'+Object.keys(GEN_GOALS).map(k=>photoTile(k,GEN_GOALS[k].n,GEN_GOALS[k].i,d.goals.includes(k),'onbGoal',k)).join('')+'</div>'+
-      (d.goals.includes('cali')?'':'<h3 class="onb-q">¿Con qué entrenás?</h3><div class="onb-opts col">'+Object.keys(GEN_EQ).map(k=>'<button class="'+(d.eq===k?'on':'')+'" data-a="onbSet" data-f="eq" data-v="'+k+'" aria-pressed="'+(d.eq===k)+'">'+GEN_EQ[k]+'</button>').join('')+'</div>');btn='Siguiente';}
+      (!eqOpts(d.goals)?'':'<h3 class="onb-q">¿Con qué entrenás?</h3><div class="onb-opts col">'+Object.keys(eqOpts(d.goals)).map(k=>'<button class="'+(d.eq===k?'on':'')+'" data-a="onbSet" data-f="eq" data-v="'+k+'" aria-pressed="'+(d.eq===k)+'">'+eqOpts(d.goals)[k]+'</button>').join('')+'</div>');btn='Siguiente';}
     else if(q===4){body='<h2 class="onb-t left">Tu semana</h2><p class="onb-p left">Así tus rutinas caen en los días justos. Lo podés cambiar cuando quieras en Perfil.</p>'+weekEditor();}
     else if(q===5){const u=Sync.user();
       body='<div class="onb-art"><div class="onb-cloud">'+ic(u?'check':'cloud',54)+'</div></div><h2 class="onb-t">'+(u?'Tu cuenta está lista':'Guardá tu progreso')+'</h2><p class="onb-p">'+(u?'Todo lo que hagas se guarda en la nube como <b>'+esc(u.email||'')+'</b>.':'Con una cuenta gratis tus entrenos quedan en la nube y usás Swole en el celu y la compu. Si no, todo queda solo en este dispositivo.')+'</p>';
       if(u)btn='Siguiente';else{btn='Crear cuenta';alt='<button class="btn line wide" data-a="onbNext">Ahora no</button>';}}
     else{
-      if(!m.planned){m.planned=1;autoPlan();}
+      if(!m.planned){m.planned=1;autoPlan();if(db.settings.onbP){delete db.settings.onbP;save();}}
       const gr=db.routines.filter(x=>x.gen),dw=new Date().getDay(),tr=gr.find(x=>(x.days||[]).includes(dw));
-      body='<div class="onb-art"><div class="onb-final">'+badge(0,110)+'</div></div><h2 class="onb-t">¡Bienvenid'+(d.sex==='f'?'a':'o')+', '+esc(d.nick||'atleta')+'!</h2>'+
+      body='<div class="onb-art"><div class="onb-final">'+badge(0,110)+'</div></div><h2 class="onb-t">'+(d.sex==='x'?'¡Listo':'¡Bienvenid'+(d.sex==='f'?'a':'o'))+', '+esc(d.nick||'atleta')+'!</h2>'+
        (gr.length?'<p class="onb-p">Te armé tu plan con lo que me contaste:</p><div class="onb-plan">'+gr.map(x=>'<div><b>'+esc(x.name)+'</b><span>'+(x.days||[]).map(k=>DIAS3[k]).join(' · ')+(x.min?' · ~'+x.min+' min':'')+'</span></div>').join('')+'</div>'
         :'<p class="onb-p">Todos arrancan en Bronce. Cargá tu primera marca y descubrí tu nivel real.</p>');
       m.rid=tr?tr.id:null;
@@ -137,8 +137,8 @@ function onbHTML(m){
 /* al terminar la bienvenida: si no tiene rutinas, se las armo con lo que contestó (objetivos, días, si ya entrena) */
 function autoPlan(){
   try{if(db.routines.length||!db.profile)return;
-    const g=db.settings.gen||{},goals=(g.goals&&g.goals.length?g.goals:['hip']),only=goals.includes('cali');
-    const d={goals:goals.slice(),eq:only?'home':GEN_EQ[g.eq]?g.eq:'gym',lvl:db.profile.trains?'int':'beg',days:3,min:g.min||60,seed:0};
+    const g=db.settings.gen||{},goals=(g.goals&&g.goals.length?g.goals:['hip']);
+    const d={goals:goals.slice(),eq:GEN_EQ[g.eq]?g.eq:'gym',lvl:db.profile.trains?'int':'beg',days:3,min:g.min||60,seed:0};
     const plan=genPlan(d);if(!plan||!plan.length)return;
     db.settings.gen=Object.assign({},g,{goals:d.goals,eq:d.eq,lvl:d.lvl,min:d.min});
     plan.forEach(r=>{const o={id:uid(),name:r.name,days:r.days,since:today(),items:r.items,rest:r.rest,note:r.note,gen:1,min:r.min};if(r.pl)o.pl=1;db.routines.push(o);});save();
@@ -830,6 +830,7 @@ function modalBody(m,l2){
     case 'logedit':return sheet('Editar entrenamiento',logEditHTML(m.d));
     case 'welcome':return welcomeHTML(m);
     case 'install':return sheet(Inst.kind()==='app'?'Abrila en tu navegador':'Poné Swole en tu inicio',instHTML(),{l2:true});
+    case 'legal':return sheet('Cambió la privacidad','<p>Ahora la política explica mejor qué datos del cuerpo y de salud guarda Swole en la nube: peso, medidas, sueño, comidas y las lesiones que cargues. Sirven para calcular tus niveles y armar tus rutinas. No se venden ni se comparten.</p><p class="mut sm-t"><a class="lnk" href="info/privacidad.html" target="_blank" rel="noopener">Leer la política</a>. Si no estás de acuerdo, podés bajar tus datos y eliminar la cuenta desde Perfil.</p><button class="btn pri wide" data-a="saludOk">Acepto que los guarde</button><button class="btn line wide" data-a="close" data-v="m2">Ahora no</button>',{l2:true});
     case 'login':return sheet(LOGIN_T[m.d.mode]||'Tu cuenta',loginHTML(m.d),{l2:true,noClose:m.d.mode==='newpw'});
     case 'import':return sheet('Importar datos',csvHTML(m)+'<h4 style="margin:4px 0 6px">Desde una copia de Swole</h4><p class="mut sm-t">Elegí el archivo exportado de Swole o pegá su contenido. Se suma lo que te falte: no se borra nada de lo que tenés.</p><label class="field">Archivo<input type="file" accept=".json,application/json" data-i="file"></label><label class="field">O pegá el texto<textarea id="impTxt" spellcheck="false">'+esc(m.text||'')+'</textarea></label><button class="btn pri wide" data-a="importGo">Importar</button>',{l2:true});
   }
@@ -954,9 +955,9 @@ function renderPicker(){
 }
 function pickChips(){return GROUP_TABS().map(g=>'<button class="chip '+((S.picker.g||'Todos')===g?'on':'')+'" data-a="pgrp" data-v="'+g+'">'+g+'</button>').join('');}
 function pickCtx(){const P=S.picker;if(!P)return null;
-  if(P.target==='gen'){const d=S.m2&&S.m2.d,r=d&&d.plan&&d.plan[P.ri],it=r&&r.items[P.ii];return it?{id:it.ex,eq:d.goals.includes('cali')?'bw':d.eq,inj:d.inj,lv:{beg:0,int:1,adv:2}[d.lvl],skip:r.items.map(x=>x.ex)}:null;}
-  if(P.target==='replace'){const en=db.active&&db.active.entries[P.idx];return en?{id:en.ex,skip:db.active.entries.map(x=>x.ex),lv:2}:null;}
-  if(P.target==='rswap'){const it=S.modal&&S.modal.d&&S.modal.d.items[P.idx];return it?{id:it.ex,skip:S.modal.d.items.map(x=>x.ex),lv:2}:null;}
+  if(P.target==='gen'){const d=S.m2&&S.m2.d,r=d&&d.plan&&d.plan[P.ri],it=r&&r.items[P.ii];return it?{id:it.ex,eq:eqDe(d.goals,d.eq),inj:d.inj,lv:{beg:0,int:1,adv:2}[d.lvl],skip:r.items.map(x=>x.ex)}:null;}
+  if(P.target==='replace'){const en=db.active&&db.active.entries[P.idx];return en?{id:en.ex,eq:eqDe(genPrefs().goals,genPrefs().eq),skip:db.active.entries.map(x=>x.ex),lv:2}:null;}
+  if(P.target==='rswap'){const it=S.modal&&S.modal.d&&S.modal.d.items[P.idx];return it?{id:it.ex,eq:eqDe(genPrefs().goals,genPrefs().eq),skip:S.modal.d.items.map(x=>x.ex),lv:2}:null;}
   return null;}
 function pickSimilar(){const c=pickCtx();if(!c)return '';const src=exById(c.id),l=similarEx(c.id,c);if(!src||!l.length)return '';
   return '<div class="psim"><h3>Trabajan lo mismo que '+esc(src.n)+'</h3><span class="mut sm-t">Mismos músculos y movimiento, con lo que tenés a mano</span><div class="gap" style="margin-top:10px">'+

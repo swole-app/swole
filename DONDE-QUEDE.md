@@ -19,10 +19,13 @@ En `main`: `git revert --no-edit v124..v125` (saca las animaciones), `v123..v125
 
 ## Qué trae la v129 (para que la pruebe gente de afuera)
 - **Cartel de instalar** (`Inst` e `instHTML` en `js/extras.js`): sale solo la primera vez, encima de la bienvenida, y queda en Perfil. iPhone: pasos con Compartir. Android: botón "Instalar" si Chrome lo permite; si no, pasos. Adentro de Instagram o TikTok: abrir en el navegador o copiar el link. No sale en la compu, ya instalada ni encima de un link. Se anota en `swole.inst`.
-- **Sin equipo:** ni banco, ni paralelas, ni cajón (`POOL.bw`). "Solo calistenia" sigue con paralelas (`POOL.cali`).
+- **Sin equipo:** ni banco, ni paralelas, ni cajón (`POOL.bw`). Calistenia elige si tiene paralelas o banco (`POOL.cali`); powerlifting va siempre con barra (`eqDe`).
 - **La bienvenida pregunta con qué entrenás.** Antes daba por hecho gimnasio completo.
 - **Arreglo:** el que creaba la cuenta en la bienvenida se quedaba sin rutinas armadas (`afterLogin`).
 - **Permiso aparte para datos de salud** al crear cuenta, privacidad versión 2 y mail de soporte (`SOPORTE_MAIL`).
+- **Permiso guardado** en `db.settings.salud` (versión y fecha). A las cuentas de antes se les pide una vez, con el cartel `legal`.
+- **Amigos:** ya no se publica "veces tu peso" (`publicSummary`): con los kilos de una publicación se podía calcular cuánto pesa alguien.
+- **Bienvenida a medias:** si se cierra la app, al volver sigue donde faltaba (`onbP`, `onbSigue`).
 - Lo controla `tests/v129.test.js`.
 
 ## Qué trae la v128 (cambiar contraseña)

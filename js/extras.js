@@ -1032,7 +1032,7 @@ const Inst=(()=>{
   const ios=()=>/iPhone|iPad|iPod/.test(ua())||(/Macintosh/.test(ua())&&navigator.maxTouchPoints>1);
   const inst=()=>matchMedia('(display-mode: standalone)').matches===true||navigator.standalone===true;
   /* '' = ya instalada o en una compu · app = navegador de adentro de Instagram y parecidos, que no deja instalar */
-  const kind=()=>inst()?'':/Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance/i.test(ua())?'app':ios()?'ios':/Android/.test(ua())?'and':'';
+  const kind=()=>inst()?'':/Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance|Barcelona|Snapchat|LinkedInApp|Twitter/i.test(ua())?'app':ios()?'ios':/Android/.test(ua())?'and':'';
   const seen=()=>{try{return !!localStorage.getItem(K);}catch(e){return true;}};
   const mark=()=>{try{localStorage.setItem(K,'1');}catch(e){}};
   const abierta=()=>!!(S.m2&&S.m2.t==='install');
@@ -1055,9 +1055,9 @@ function instHTML(){
      '<button class="btn pri wide" data-a="instCopy">'+ic('link',18)+' Copiar el link</button><button class="btn line wide" data-a="close" data-v="m2">Seguir acá igual</button>';}
   if(k==='ios'){const sin=db.profile&&!Sync.user();
     return cab+(sin?'<div class="warn"><b>Primero creá tu cuenta.</b> En el iPhone, el ícono arranca vacío: con la cuenta entrás y aparece todo lo que ya cargaste.</div><button class="btn pri wide" data-a="instAcct">Crear cuenta</button>':'')+
-     paso(['Tocá Compartir '+ico('share')+'. Si no lo ves, está en los tres puntos '+ico('more')+' al lado de la dirección','Bajá y elegí <b>Agregar a inicio</b> '+ico('plus'),'Tocá <b>Agregar</b> y abrí Swole desde el ícono'+(Sync.user()?'. La primera vez, entrá con tu cuenta':'')])+seguir;}
+     paso(['Tocá Compartir '+ico('share')+(/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent)?', cerca de la dirección o en el menú':'. Si no lo ves, está en los tres puntos '+ico('more')+' al lado de la dirección'),'Bajá y elegí <b>Agregar a inicio</b> '+ico('plus'),'Tocá <b>Agregar</b> y abrí Swole desde el ícono'+(Sync.user()?'. La primera vez, entrá con tu cuenta':'')])+seguir;}
   if(Inst.ready())return cab+'<button class="btn pri wide" data-a="instGo">'+ic('plus',18)+' Instalar Swole</button>'+seguir;
-  return cab+paso(['En Chrome, tocá los tres puntos '+ico('more')+' de arriba a la derecha','Elegí <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>','Confirmá con <b>Instalar</b>'])+seguir;
+  return cab+paso([/SamsungBrowser|Firefox/.test(navigator.userAgent)?'Abrí el menú de tu navegador':'En Chrome, tocá los tres puntos '+ico('more')+' de arriba a la derecha','Elegí <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>','Confirmá con <b>Instalar</b>'])+seguir;
 }
 /* en Perfil queda siempre a mano, hasta que esté instalada */
 function instCard(){return Inst.kind()||Inst.ready()?'<div class="card row"><div class="grow"><b>Swole en tu inicio</b><br><span class="mut sm-t">Como una app más, con su ícono</span></div><button class="btn sm" data-a="instOpen">'+ic('plus',16)+' Instalar</button></div>':'';}

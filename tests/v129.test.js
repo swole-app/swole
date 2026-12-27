@@ -97,4 +97,39 @@ test('crear la cuenta en la bienvenida lleva al final y deja las rutinas armadas
   A.run('onbHTML(S.modal)');
   assert.ok(A.run('db.routines.length') > 0);
   assert.equal(A.run("db.settings.gen.eq"), 'bw');
+  assert.equal(A.run('db.settings.salud.v'), 2, 'queda anotado el permiso');
+});
+
+test('equipo: powerlifting va con barra, calistenia puede ser solo barra fija y piso, y al cambiar un ejercicio se respeta', () => {
+  const { g, ctx } = una, r = c => vm.runInContext(c, ctx), genPlan = g('genPlan'), exById = g('exById');
+  assert.equal(r("eqOpts(['pl'])"), null);
+  assert.equal(r("eqDe(['pl'],'bw')+eqDe(['cali'],'home')+eqDe(['cali','hip'],'bw')+eqDe(['hip'],'home')"), 'gymcalibwgym');
+  for (const lvl of ['beg', 'int', 'adv']) for (const p of genPlan({ eq: 'bw', lvl, goals: ['cali'], days: 6, min: 90 })) {
+    assert.ok(p.items.length >= 3);
+    for (const it of p.items) assert.ok(!usaParque(exById(it.ex)), it.ex);
+  }
+  r("db.settings.gen={v2:1,goals:['hip'],eq:'bw',lvl:'int'};S.picker={target:'rswap',idx:0};S.modal={t:'routine',d:{items:[{ex:'diamond'}]}}");
+  assert.ok(!r('similarEx(pickCtx().id,pickCtx()).some(e=>sinBarras(e)||!/Peso corporal|Barra fija|Banda|Barra vertical/.test(e.eq))'));
+  r('S.picker=S.modal=null;ACTIONS.genOpen()');
+  assert.equal(r('S.m2.d.eq'), 'bw', 'el generador arranca con lo que ya elegiste');
+  r('S.m2=null');
+});
+
+test('lo que ven los amigos no deja calcular el peso', () => {
+  const { ctx } = una, r = c => vm.runInContext(c, ctx);
+  r("db.logs=[{id:'z',date:today(),entries:[{ex:'bench',sets:[{kg:80,reps:5}]}]}];DATA_V++;MEMO=null");
+  const l = JSON.parse(r('JSON.stringify(publicSummary().lifts)'));
+  assert.deepEqual(Object.keys(l.bench), ['v']);
+  r('db.logs=[];DATA_V++;MEMO=null');
+});
+
+test('cerrar la app a mitad de la bienvenida: al volver sigue y termina con rutinas', () => {
+  como(IPH);
+  run("db=normalize(null);ACTIONS.startOnb();Object.assign(S.modal,{step:ONB_SLIDES.length+3,d:{sex:'x',age:20,height:175,weight:70,nick:'n',goals:['hip'],eq:'bw'}});ACTIONS.onbNext();S.modal=null");
+  assert.equal(run('db.settings.onbP'), 1);
+  run('ACTIONS.onbSigue()');
+  assert.equal(run('S.modal.step-ONB_SLIDES.length+S.modal.d.eq'), '4bw');
+  run('S.modal.step=ONB_N-1');
+  assert.match(run('onbHTML(S.modal)'), /¡Listo, n!/);
+  assert.ok(run('db.routines.length>0&&!db.settings.onbP'));
 });
