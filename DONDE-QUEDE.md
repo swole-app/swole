@@ -16,6 +16,16 @@ Actualizado el 27/12/2026. Si hacés un cambio, actualizá esta hoja en la misma
 ## Volver atrás, si algo no gusta
 En `main`: `git revert --no-edit v124..v125` (saca las animaciones), `v123..v125` (deja los colores y vuelve a los niveles de antes) o `v122..v125` (vuelve al look de la v122). Las tres están probadas y no chocan, pero **traen de vuelta el robot en 6 ejercicios**, porque esas versiones lo tenían: si no se quiere, hay que sacarlo otra vez (mirar qué toca el commit "Sale el robot"). Después `node tools/version.js` con el número que sigue, `npm test`, commit y push. El número siempre sube: si no, los celulares se quedan con lo guardado. Los datos de la gente no se pierden.
 
+## Qué trae la v130 (código en vez de link)
+- **Por qué:** en iPhone el link del mail abre Safari y no la app instalada. Juan: "Sí, con código" (27/12).
+- **Crear cuenta:** si Supabase pide confirmar el mail, aparece la pantalla del código (modo `code` de `loginHTML`, `codeGo` en `js/sync.js`). Con los 6 números entra directo. Si "Confirm email" está apagado, entra sin código, como antes.
+- **Me olvidé la contraseña:** código, contraseña nueva dos veces, y recién ahí entra (`newpwGo`).
+- **Mandar otro:** uno por minuto. Código mal y código vencido dan el mismo aviso, porque Supabase no los distingue.
+- **Si el celu cierra la app al ir al mail,** al volver sigue en el código (`swole.cod`: mail y hora, nunca la contraseña ni el código).
+- **Los mails (`supabase/mails/`) llevan el código y ningún link.** Van a Supabase justo después de publicar la v130, no antes: la v129 no tiene dónde escribir el código. El largo en Supabase tiene que ser 6 y el vencimiento, una hora.
+- Los links de mails viejos siguen andando (`fromLink`).
+- Lo controlan `tests/v130.test.js` y `tools/pantallas/cuenta.js` (recorrido tocando la pantalla).
+
 ## Qué trae la v129 (para que la pruebe gente de afuera)
 - **Cartel de instalar** (`Inst` e `instHTML` en `js/extras.js`): sale solo la primera vez, encima de la bienvenida, y queda en Perfil. iPhone: pasos con Compartir. Android: botón "Instalar" si Chrome lo permite; si no, pasos. Adentro de Instagram o TikTok: abrir en el navegador o copiar el link. No sale en la compu, ya instalada ni encima de un link. Se anota en `swole.inst`.
 - **Sin equipo:** ni banco, ni paralelas, ni cajón (`POOL.bw`). Calistenia elige si tiene paralelas o banco (`POOL.cali`); powerlifting va siempre con barra (`eqDe`).

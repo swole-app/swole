@@ -159,28 +159,90 @@ const Sync=(()=>{
     return !!sess&&st.s==='ok'&&st.up;
   }
   function schedule(ms){if(!sess)return;clearTimeout(timer);timer=setTimeout(()=>run(false),ms==null?2500:ms);}
-  const redir=()=>/^https?:$/.test(location.protocol)?'?redirect_to='+encodeURIComponent(location.origin+location.pathname):'';
   function authMsg(e){
     const m=String(e.message||''),c=e.code||'';
     if(c==='invalid_credentials'||/invalid login/i.test(m))return 'Email o contraseña incorrectos. Si es tu primera vez, tocá Crear cuenta';
-    if(c==='email_not_confirmed'||/not confirmed/i.test(m))return 'Primero confirmá tu email con el link que te mandamos';
+    if(c==='email_not_confirmed'||/not confirmed/i.test(m))return 'Primero confirmá tu email con el código que te mandamos';
     if(c==='user_already_exists'||/already registered/i.test(m))return 'Ese email ya tiene cuenta: entrá con tu contraseña';
     if(c==='weak_password'||/password should/i.test(m))return 'La contraseña tiene que tener al menos 6 caracteres';
     if(c==='same_password')return 'Elegí una contraseña distinta a la anterior';
+    if(c==='otp_expired'||/token has expired|invalid.*token/i.test(m))return 'Ese código no va: puede tener un error o estar vencido. Usá el del último mail';
     if(e.status===429||/rate limit/i.test(m))return 'Muchos intentos: esperá un rato y probá de nuevo';
     if(/sending.*email|email.*send|smtp/i.test(m))return 'No pudimos mandarte el email. Probá de nuevo en un rato';
     if(e instanceof TypeError)return 'Sin conexión a internet';
     return m||'Algo falló';
   }
+  /* el código que se está esperando queda anotado: en iPhone, ir al mail puede cerrar la app. Nunca se guarda la contraseña ni el código */
+  const CK='swole.cod',HORA=36e5,
+    codPend=()=>{try{const c=JSON.parse(localStorage.getItem(CK)||'null');return c&&/^(signup|recovery)$/.test(c.para)&&c.email&&Date.now()-c.t<HORA?c:null;}catch(e){return null;}},
+    codPone=c=>{try{c?localStorage.setItem(CK,JSON.stringify(c)):localStorage.removeItem(CK);}catch(e){}};
+  /* a esperar el código. seg: cuánto falta para poder pedir otro (Supabase deja uno por minuto) */
+  function aCodigo(d,para,seg){
+    Object.assign(d,{mode:'code',para,code:'',err:null,ver:null,pw:'',pw2:'',cur:'',probado:'',espera:Date.now()+seg*1000});
+    codPone({para,email:d.email,t:Date.now()});
+  }
+  /* al abrir la app con un código pendiente, vuelve a esa pantalla (una vez que la cerrás, no insiste) */
+  function codVuelve(){
+    const c=codPend();if(!c){codPone(null);return false;}
+    if(S.m2||db.active||c.para==='signup'&&sess||/access_token|error_description/.test(location.hash))return false;
+    S.m2={t:'login',d:{email:c.email,mode:'code',para:c.para,code:'',pw:'',busy:false,espera:c.t+6e4}};render();return true;
+  }
+  const mandaCodigo=(para,email)=>para==='signup'?req('/auth/v1/resend',{method:'POST',body:{type:'signup',email}}):req('/auth/v1/recover',{method:'POST',body:{email}});
+  /* "esperá N segundos": ya se había mandado uno recién */
+  const faltan=e=>{const m=/after (\d+) second/i.exec(String(e.message||''));return m?+m[1]:0;};
+  function mal(d,f,t){d.busy=false;d.err={f,t};if(S.m2&&S.m2.d===d){renderModal();const i=document.getElementById('pw_'+f);if(i)i.focus();return true;}return false;}
+  const debil=pw=>pw.length<8?'Es muy fácil: probá con una más larga':'Es muy fácil de adivinar: probá con otra';
+  async function codeGo(d){
+    const code=String(d.code||'').replace(/\D/g,'');
+    if(code.length!==6)return mal(d,'code','Son 6 números');
+    d.err=null;d.probado=code;d.busy=true;renderModal();
+    const sigo=()=>!!S.m2&&S.m2.d===d;
+    try{
+      const j=await req('/auth/v1/verify',{method:'POST',body:{type:d.para,email:d.email,token:code}});
+      if(!j||!j.access_token)throw new Error('');
+      codPone(null);d.busy=false;
+      if(!sigo()){if(d.para==='signup')toast('Cuenta confirmada: ya podés entrar');return;}
+      if(d.para==='signup'){setSess(j);return afterLogin(true);}
+      /* recuperar: recién se entra cuando la contraseña nueva quedó guardada */
+      d.ses=j;d.mode='newpw';d.code=d.pw=d.pw2='';renderModal();const i=document.getElementById('pw_pw');if(i)i.focus();
+    }catch(e){
+      if(e instanceof TypeError||e.status===429||e.status>=500){d.busy=false;d.probado='';toast(authMsg(e));if(sigo())renderModal();return;}
+      mal(d,'code',e.status?authMsg({code:'otp_expired'}):authMsg(e));
+    }
+  }
+  async function codeOtro(){
+    const d=S.m2&&S.m2.d;if(!d||d.mode!=='code'||d.busy||d.espera>Date.now())return;
+    d.busy='otro';d.err=null;renderModal();
+    try{await mandaCodigo(d.para,d.email);aCodigo(d,d.para,60);toast('Te mandamos otro código');}
+    catch(e){const n=faltan(e);if(n)d.espera=Date.now()+n*1000;toast(n?'Recién te mandamos uno: fijate en tu mail':authMsg(e));}
+    d.busy=false;if(S.m2&&S.m2.d===d)renderModal();
+  }
+  async function newpwGo(d){
+    const pw=d.pw||'';
+    if(pw.length<6)return mal(d,'pw','Tiene que tener al menos 6 caracteres');
+    if(pw!==d.pw2)return mal(d,'pw2',d.pw2?'No coincide con la nueva':'Escribí de nuevo la contraseña nueva');
+    d.err=null;d.busy=true;renderModal();
+    try{
+      await req('/auth/v1/user',Object.assign({method:'PUT',body:{password:pw}},d.ses?{headers:{Authorization:'Bearer '+d.ses.access_token}}:{auth:true}));
+      if(d.ses){setSess(d.ses);await afterLogin(false,'Contraseña guardada. Ya estás en tu cuenta');}
+      else{if(S.m2&&S.m2.d===d)S.m2=null;toast('Contraseña guardada');render();}
+    }catch(e){
+      if(e.code==='weak_password')return mal(d,'pw',debil(pw));
+      if(e.code==='same_password')return mal(d,'pw','Esa es la que ya tenías: elegí otra');
+      d.busy=false;
+      if(e.status===401||e.status===403){d.ses=null;d.mode='forgot';d.pw=d.pw2='';toast('Pasó mucho tiempo: pedí otro código');}else toast(authMsg(e));
+      if(S.m2&&S.m2.d===d)renderModal();
+    }
+  }
   /* cambiar la contraseña desde Perfil: primero se comprueba la actual entrando con ella */
   async function passGo(d){
-    const mal=(f,t)=>{d.busy=false;d.err={f,t};if(S.m2&&S.m2.d===d){renderModal();const i=document.getElementById('pw_'+f);if(i)i.focus();}else toast('No se cambió la contraseña: '+t);};
+    const no=(f,t)=>{if(!mal(d,f,t))toast('No se cambió la contraseña: '+t);};
     const cur=d.cur||'',pw=d.pw||'',uid=sess&&sess.user.id;
     if(!uid)return toast('Tu sesión venció: volvé a entrar');
-    if(!cur)return mal('cur','Escribí tu contraseña actual');
-    if(pw.length<6)return mal('pw','Tiene que tener al menos 6 caracteres');
-    if(pw===cur)return mal('pw','Elegí una distinta a la actual');
-    if(pw!==d.pw2)return mal('pw2',d.pw2?'No coincide con la nueva':'Escribí de nuevo la contraseña nueva');
+    if(!cur)return no('cur','Escribí tu contraseña actual');
+    if(pw.length<6)return no('pw','Tiene que tener al menos 6 caracteres');
+    if(pw===cur)return no('pw','Elegí una distinta a la actual');
+    if(pw!==d.pw2)return no('pw2',d.pw2?'No coincide con la nueva':'Escribí de nuevo la contraseña nueva');
     d.err=null;d.busy=true;renderModal();
     let ok=false;
     try{
@@ -195,53 +257,47 @@ const Sync=(()=>{
       toast('Listo, contraseña cambiada');render();
     }catch(e){
       if(!sess){d.busy=false;toast('Tu sesión venció: volvé a entrar');if(S.m2&&S.m2.d===d)ACTIONS.loginMode('in');return;}
-      if(!ok&&e.code==='invalid_credentials')return mal('cur','Esa no es tu contraseña actual');
-      if(e.code==='weak_password')return mal('pw',pw.length<8?'Es muy fácil: probá con una más larga':'Es muy fácil de adivinar: probá con otra');
-      if(e.code==='same_password')return mal('pw','Elegí una distinta a la actual');
+      if(!ok&&e.code==='invalid_credentials')return no('cur','Esa no es tu contraseña actual');
+      if(e.code==='weak_password')return no('pw',debil(pw));
+      if(e.code==='same_password')return no('pw','Elegí una distinta a la actual');
       toast(authMsg(e));d.busy=false;if(S.m2&&S.m2.d===d)renderModal();
     }
   }
   async function loginGo(){
     const d=S.m2&&S.m2.d;if(!d||d.busy)return;
     if(d.mode==='chgpw')return passGo(d);
+    if(d.mode==='code')return codeGo(d);
+    if(d.mode==='newpw')return newpwGo(d);
     const email=(d.email||'').trim().toLowerCase(),pw=d.pw||'';
-    if(d.mode!=='newpw'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return toast('Revisá el email');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return toast('Revisá el email');
     if(d.mode==='up'&&tooYoung())return toast('Para crear una cuenta tenés que tener '+MIN_AGE+' años o más. Podés seguir usando Swole en este dispositivo sin cuenta.');
     if(d.mode==='up'&&!d.ok)return toast('Marcá la casilla de edad y términos para seguir');
     if(d.mode==='up'&&!d.salud)return toast('Marcá la casilla de tus datos de salud para seguir');
-    if(d.mode!=='forgot'&&d.mode!=='resend'&&pw.length<6)return toast('La contraseña tiene que tener al menos 6 caracteres');
-    d.email=d.mode==='newpw'?d.email:email;d.busy=true;renderModal();
+    if(d.mode!=='forgot'&&pw.length<6)return toast('La contraseña tiene que tener al menos 6 caracteres');
+    d.email=email;d.busy=true;renderModal();
     try{
       if(d.mode==='in'){
         try{setSess(await req('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password:pw}}));}
-        catch(e){if(e.code==='email_not_confirmed'||/not confirmed/i.test(e.message))d.unconf=true;throw e;}
+        catch(e){if(e.code!=='email_not_confirmed'&&!/not confirmed/i.test(e.message))throw e;aCodigo(d,'signup',0);d.unconf=true;d.busy=false;if(S.m2&&S.m2.d===d)renderModal();return;}
         d.busy=false;return afterLogin();
       }
-      if(d.mode==='resend'){
-        await req('/auth/v1/resend'+redir(),{method:'POST',body:{type:'signup',email}});
-        d.mode='sent';d.unconf=false;d.msg='Te mandamos de nuevo el email de confirmación a '+email+'. Tocá el link y después entrá acá.';
-      }else
       if(d.mode==='up'){
-        const j=await req('/auth/v1/signup'+redir(),{method:'POST',body:{email,password:pw}});
+        const j=await req('/auth/v1/signup',{method:'POST',body:{email,password:pw}});
         if(j&&j.access_token){setSess(j);d.busy=false;return afterLogin(true);}
         saludSi();
         /* Supabase no avisa si el email ya existía: devuelve un usuario sin identidades */
         if(j&&Array.isArray(j.identities)&&!j.identities.length)throw Object.assign(new Error('x'),{code:'user_already_exists'});
-        d.mode='sent';d.msg='Te mandamos un email a '+email+' para confirmar la cuenta. Tocá el link y después entrá acá con tu contraseña.';
+        d.unconf=false;aCodigo(d,'signup',60);
       }else if(d.mode==='forgot'){
-        await req('/auth/v1/recover'+redir(),{method:'POST',body:{email}});
-        d.mode='sent';d.msg='Si '+email+' tiene cuenta, te llega un link para elegir una contraseña nueva.';
-      }else if(d.mode==='newpw'){
-        await req('/auth/v1/user',{method:'PUT',auth:true,body:{password:pw}});
-        S.m2=null;toast('Contraseña guardada');render();return;
+        await mandaCodigo('recovery',email);aCodigo(d,'recovery',60);
       }
-    }catch(e){toast(authMsg(e));}
-    if(S.m2&&S.m2.d===d){d.busy=false;d.pw='';renderModal();}
+    }catch(e){const n=faltan(e);if(n&&d.mode!=='in'){aCodigo(d,d.mode==='up'?'signup':'recovery',n);toast('Recién te mandamos un código: usá ese');}else toast(authMsg(e));}
+    if(S.m2&&S.m2.d===d){d.busy=false;d.pw='';renderModal();if(d.mode==='code'){const i=document.getElementById('pw_code');if(i)i.focus();}}
   }
   /* queda anotado qué versión de la política aceptó y cuándo */
   const saludSi=()=>{db.settings.salud={v:2,d:today()};save();};
-  async function afterLogin(nueva){
-    S.m2=null;
+  async function afterLogin(nueva,msg){
+    S.m2=null;codPone(null);
     traePropio(sess.user.id);
     await run(false);
     if(nueva)saludSi();
@@ -250,7 +306,7 @@ const Sync=(()=>{
     else if(S.modal&&S.modal.t==='onb'&&!db.profile&&S.modal.step>ONB_SLIDES.length)S.modal.step=ONB_SLIDES.length;
     else if(S.modal&&(S.modal.t==='profile'&&!S.modal.d.age||S.modal.t==='onb')&&db.profile)S.modal=null;
     render();
-    toast(st.s==='ok'?'Conectado: tus datos están en la nube':'Conectado. Se sincroniza cuando haya conexión');
+    toast(msg||(st.s==='ok'?'Conectado: tus datos están en la nube':'Conectado. Se sincroniza cuando haya conexión'));
     if(Social.on())Social.load().then(()=>{Social.addPending();render();}).catch(()=>{});
   }
   /* links de los emails (confirmar cuenta o recuperar contraseña) vuelven acá con la sesión en el #hash */
@@ -264,7 +320,7 @@ const Sync=(()=>{
       const u=await fetch(URL_+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+p.get('access_token')}}).then(r=>r.ok?r.json():Promise.reject(new Error('link')));
       setSess({access_token:p.get('access_token'),refresh_token:p.get('refresh_token'),expires_at:+p.get('expires_at')||0,expires_in:+p.get('expires_in')||3600,user:u});
       await afterLogin();
-      if(p.get('type')==='recovery'){S.m2={t:'login',d:{email:u.email,pw:'',mode:'newpw',busy:false}};render();}
+      if(p.get('type')==='recovery'){S.m2={t:'login',d:{email:u.email,pw:'',pw2:'',mode:'newpw',busy:false}};render();}
     }catch(e){toast('El link venció o ya se usó: pedí uno nuevo');}
   }
   function logout(){
@@ -277,7 +333,7 @@ const Sync=(()=>{
   window.addEventListener('online',()=>schedule(300));
   document.addEventListener('visibilitychange',()=>{if(!sess)return;if(document.visibilityState==='visible')schedule(300);else if(timer)run(false);});
   setInterval(()=>{if(sess&&document.visibilityState==='visible')run(false);},120000);
-  return{run,flush,schedule,loginGo,logout,fromLink,req,mail,forget(){logout();setMail('');},user:()=>sess&&sess.user,token:()=>sess&&sess.access_token,state:st};
+  return{run,flush,schedule,loginGo,logout,fromLink,req,mail,codeOtro,codVuelve,codPone,forget(){logout();setMail('');codPone(null);},user:()=>sess&&sess.user,token:()=>sess&&sess.access_token,state:st};
 })();
 
 /* ============ Inicio ============ */
@@ -288,6 +344,7 @@ try{render();}catch(e){console.error(e);}
 if(!db.profile)ACTIONS.startOnb();
 else if(db.settings.onbP&&!db.routines.length&&!db.logs.length&&!db.active)ACTIONS.onbSigue();
 /* la primera vez, cómo ponerla en la pantalla de inicio (nunca tapa un link: rutina, amigo, acceso directo o mail) */
+try{Sync.codVuelve();}catch(e){console.error(e);}
 try{Inst.first(location.search,location.hash);}catch(e){console.error(e);}
 /* el resumen de la semana pasada se abre solo una vez por semana */
 setTimeout(()=>{try{if(db.profile&&!S.modal&&!S.m2&&!S.sessOpen){const d=recapData();if(d.n&&db.settings.recapSeen!==d.key)openRecap();}}catch(e){}},1400);

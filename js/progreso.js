@@ -1016,8 +1016,8 @@ function socUserHTML(m){
    b('reportOpen','info',k.startsWith('comment')?'Denunciar este comentario':k.startsWith('post')?'Denunciar esta publicación':'Denunciar','Lo revisamos nosotros. No se entera de quién lo denunció.')+'</div>';
 }
 /* lo que ayuda a encontrar un error: versión, celu, navegador, tamaño, pantalla y el último error. Sin datos personales */
-/* la versión que se muestra en Perfil. Juan pidió "versión 125", la del video; los reportes llevan la real (appV) */
-const VERSION_VISTA='125';
+/* la versión que se muestra en Perfil. La primera que se publicó para la gente fue la 125 (pedido de Juan) y sigue desde ahí; los reportes llevan la real (appV) */
+const VERSION_VISTA='126';
 function appV(){const s=document.querySelector('script[src*="?v="]'),m=s&&/\?v=(\d+)/.exec(s.src||'');return m?m[1]:'';}
 function diagTxt(){
   const u=navigator.userAgent||'',v=(re,n)=>{const m=re.exec(u);return n+(m?' '+m[1].replace('_','.'):'');},

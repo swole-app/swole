@@ -103,14 +103,15 @@ test('Perfil tiene el botón, y todas las contraseñas tienen ojito', () => {
   const A = celu(conClave());
   assert.match(A.run('salirCard()'), /data-a="passOpen"/);
   const ojos = m => A.run(`loginHTML({mode:'${m}',email:'a@b.c'})`).split('data-a="verPw"').length - 1;
-  assert.deepEqual(['in', 'up', 'newpw', 'chgpw', 'forgot'].map(ojos), [1, 1, 1, 3, 0]);
+  assert.deepEqual(['in', 'up', 'newpw', 'chgpw', 'forgot'].map(ojos), [1, 1, 2, 3, 0]);
   assert.match(A.run(`loginHTML({mode:'forgot',email:''})`), /data-v="chgpw">Volver/);
 });
 
-test('mails: un solo link, el de Supabase, y sin nada que un correo borre', () => {
+test('mails: el código de Supabase bien grande, ningún link y nada que un correo borre', () => {
   for (const f of ['recuperar', 'confirmar']) {
     const h = fs.readFileSync(path.join(__dirname, '../supabase/mails', f + '.html'), 'utf8');
-    assert.deepEqual(h.match(/href="[^"]*"/g), ['href="{{ .ConfirmationURL }}"']);
+    assert.doesNotMatch(h, /href=|ConfirmationURL|\blink\b/);
+    assert.match(h, /font-size:40px[^>]*>\{\{ \.Token \}\}</);
     assert.doesNotMatch(h, /<script|<style|<link|laburodigital/i);
   }
 });

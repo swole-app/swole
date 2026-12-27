@@ -2171,3 +2171,8 @@ body.scrolled .cab{border-bottom-color:transparent;box-shadow:0 10px 18px -14px 
 .inst-i{display:inline-grid;place-items:center;width:28px;height:28px;margin:-5px 1px;border-radius:9px;background:var(--raise);vertical-align:middle}
 .onb-q{margin:22px 0 0;font:800 18px var(--f-d)}
 .onb-q+.onb-opts{margin-top:10px}
+
+/* código de 6 números (v130) */
+.field input.cod{font:800 30px/1.2 var(--f-d);letter-spacing:.3em;text-align:center;padding:14px 0 14px .3em;font-variant-numeric:tabular-nums}
+.field input.cod::placeholder{color:var(--mut);opacity:.45}
+.cod-m{overflow-wrap:anywhere}

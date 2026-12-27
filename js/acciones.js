@@ -29,7 +29,7 @@ function askDiscard(which){const m=which==='m2'?S.m2:S.modal;
 function closeLayer(which){
   if(askDiscard(which)){render();return;}
   if(which==='modal'&&S.modal&&S.modal.t==='tools'&&S.iv)ACTIONS.ivStop();
-  if(which==='m2')S.m2=null;
+  if(which==='m2'){if(S.m2&&S.m2.t==='login')Sync.codPone(null);S.m2=null;}
   else{if(!db.profile&&S.modal&&S.modal.t==='profile')return;S.modal=null;}
   render();
 }
@@ -706,9 +706,9 @@ const ACTIONS={
   /* el ojito: cambia el campo en el lugar, así no se cierra el teclado ni se pierde lo escrito */
   verPw(v,el){const d=S.m2&&S.m2.d,i=document.getElementById('pw_'+v);if(!d||!i)return;const on=!(d.ver&&d.ver[v]);d.ver=Object.assign({},d.ver,{[v]:on});
     i.type=on?'text':'password';el.setAttribute('aria-pressed',on);el.innerHTML=ic(on?'eyeoff':'eye',22);},
-  loginMode(v){const d=S.m2.d;d.mode=v;d.pw=d.pw2=d.cur='';d.err=d.ver=null;renderModal();const i=document.querySelector('#modal2 input');if(i)i.focus();},
+  loginMode(v){const d=S.m2.d;d.mode=v;d.pw=d.pw2=d.cur=d.code='';d.err=d.ver=null;d.unconf=false;Sync.codPone(null);renderModal();const i=document.querySelector('#modal2 input');if(i)i.focus();},
   loginGo(){Sync.loginGo();},
-  loginResend(){const d=S.m2.d;d.mode='resend';Sync.loginGo().then(()=>{if(S.m2&&S.m2.d===d&&d.mode==='resend'){d.mode='in';renderModal();}});},
+  codeOtro(){Sync.codeOtro();},
   syncNow(){Sync.run(true);},
   logoutAsk(){if(db.active)return toast('Tenés un entreno en curso: terminalo o descartalo antes de cerrar sesión');S.m2={t:'salir',busy:false,err:''};render();},
   /* cerrar sesión: primero sube lo que falte; recién con todo en la nube limpia el celu y vuelve al inicio con el mail puesto */
@@ -769,6 +769,8 @@ document.addEventListener('input',e=>{
   else if(i==='d'){
     if(el.closest('#view')){pfD()[f]=el.value;return;}
     const m=el.closest('#modal2')?S.m2:S.modal;
+    /* el código: solo números (se puede pegar "123 456") y con los 6 se comprueba solo, una vez por código */
+    if(m.t==='login'&&f==='code'){const c=el.value.replace(/\D/g,'').slice(0,6);if(el.value!==c)el.value=c;m.d.code=c;if(c.length===6&&c!==m.d.probado&&!m.d.busy)Sync.loginGo();return;}
     m.d[f]=el.value;
     if(m.t==='excreate'&&f==='p'){m.d.s=m.d.s.filter(k=>k!==el.value);renderModal();}
   }

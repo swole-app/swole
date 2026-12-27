@@ -10,10 +10,10 @@ La sirve GitHub Pages desde el repo https://github.com/swole-app/swole (rama `ma
 ## 2. Supabase (ya configurado)
 El proyecto se llama **swole**: https://supabase.com/dashboard/project/couuuvckplstgksanzgr
 
-- **URL Configuration:** Site URL `https://swole-app.github.io/swole/` y Redirect URL `https://swole-app.github.io/swole/**`. Así los links de los emails vuelven a la app.
-- **Login:** email + contraseña. La cuenta queda lista al crearla ("Confirm email" está apagado en Supabase, verificado el 23/12/2026). "Me olvidé la contraseña" manda un link para elegir una nueva.
+- **URL Configuration:** Site URL `https://swole-app.github.io/swole/` y Redirect URL `https://swole-app.github.io/swole/**`. Los emails de cuenta llevan un código de 6 números, no un link.
+- **Login:** email + contraseña. La cuenta queda lista al crearla ("Confirm email" está apagado en Supabase, verificado el 23/12/2026). Si se prende, la app pide un código de 6 números. "Me olvidé la contraseña" manda un código de 6 números y ahí se elige una nueva. Los dos mails están en `supabase/mails/`.
 
-**Lo que falta: el mail de "Me olvidé la contraseña".** Cualquiera puede crear su cuenta, pero el email que trae Supabase de fábrica **solo manda a los emails de tu organización**, así que a los demás no les llega el link para recuperar la contraseña. Se arregla conectando un servicio de email (por ejemplo Resend, gratis; pide un dominio propio) en Authentication → Emails → SMTP Settings. Después conviene volver a prender "Confirm email".
+**Lo que falta: el mail de "Me olvidé la contraseña".** Cualquiera puede crear su cuenta, pero el email que trae Supabase de fábrica **solo manda a los emails de tu organización**, así que a los demás no les llega el código para recuperar la contraseña. Se arregla conectando un servicio de email (por ejemplo Resend, gratis; pide un dominio propio) en Authentication → Emails → SMTP Settings. Después conviene volver a prender "Confirm email".
 
 **Reportes y pedidos:** lo que mandan desde "Reportar un problema" y "Contacto y pedidos" queda en la tabla `swole_report` (Table Editor de Supabase, filtrá `kind = other`). No llega ningún aviso: hay que mirarla.
 
@@ -31,7 +31,7 @@ Después, en la app: Perfil → **Entrar o crear cuenta**. En un celular nuevo, 
 
 ## Cuando cambies algo
 1. Editá lo que haga falta: `index.html` (la página), `app.css` (el diseño) o los archivos de `js/` (el código, en orden: datos, entreno, progreso, extras, camino, movimiento, pantallas, acciones, visor, tour, sync).
-2. Subí la versión (`swole-v129` → `swole-v130`) con `node tools/version.js N` (el número que sigue): cambia `sw.js` y los `?v=` de `index.html` juntos. Si no la subís, los celulares siguen mostrando la versión vieja.
+2. Subí la versión (`swole-v130` → `swole-v131`) con `node tools/version.js N` (el número que sigue): cambia `sw.js` y los `?v=` de `index.html` juntos. Si no la subís, los celulares siguen mostrando la versión vieja.
 3. Subí los cambios (en 1 o 2 minutos GitHub Pages publica la versión nueva):
    ```bash
    git add -A && git commit -m "Cambios" && git push

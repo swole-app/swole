@@ -645,7 +645,10 @@ function salirCard(){
   return Sync.user()?'<div class="card" id="salirCard"><h3>Cuenta</h3><button class="btn wide" data-a="passOpen">Cambiar contraseña</button><button class="btn wide" data-a="logoutAsk">Cerrar sesión</button><button class="btn wide bad line" data-a="delAccAsk">Eliminar mi cuenta</button></div>':'';
 }
 function agoTxt(t){if(!t)return '';const s=Math.round((Date.now()-t)/1000);if(s<60)return 'recién';if(s<3600)return 'hace '+Math.round(s/60)+' min';if(s<86400)return 'hace '+Math.round(s/3600)+' h';return 'el '+shortDate(t);}
-const LOGIN_T={in:'Entrar',up:'Crear cuenta',forgot:'Recuperar contraseña',newpw:'Contraseña nueva',chgpw:'Cambiar contraseña',sent:'Revisá tu email'};
+const LOGIN_T={in:'Entrar',up:'Crear cuenta',forgot:'Recuperar contraseña',newpw:'Contraseña nueva',chgpw:'Cambiar contraseña',code:'Escribí el código'};
+const codFalta=d=>Math.max(0,Math.ceil(((d.espera||0)-Date.now())/1000)),codOtroT=d=>{const n=codFalta(d);return d.busy==='otro'?'Mandando…':n?'Mandar otro (en '+n+' s)':'Mandar otro código';};
+/* la cuenta de "mandar otro" baja sin redibujar, así no molesta mientras escribís */
+setInterval(()=>{const b=document.getElementById('codOtro'),d=S.m2&&S.m2.d;if(b&&d&&d.mode==='code'&&!d.busy){const t=codOtroT(d);if(b.textContent!==t){b.textContent=t;b.disabled=codFalta(d)>0;}}},1000);
 function loginHTML(d){
   const dis=d.busy?' disabled aria-busy="true"':'';
   const em='<label class="field">Email<input type="email" inputmode="email" autocomplete="email" value="'+esc(d.email)+'" data-i="d" data-f="email" placeholder="vos@ejemplo.com"></label>';
@@ -653,13 +656,19 @@ function loginHTML(d){
   const pw=(lbl,f,ac,ph)=>{const v=!!(d.ver&&d.ver[f]),er=d.err&&d.err.f===f?d.err.t:'';
     return '<div class="field"><label for="pw_'+f+'">'+lbl+'</label><div class="pwf"><input id="pw_'+f+'" type="'+(v?'text':'password')+'" autocomplete="'+ac+'" autocapitalize="none" autocorrect="off" spellcheck="false" value="'+esc(d[f]||'')+'" data-i="d" data-f="'+f+'" placeholder="'+(ph==null?'Mínimo 6 caracteres':ph)+'"'+(er?' aria-invalid="true" aria-describedby="pwe_'+f+'"':'')+'>'+
      '<button type="button" class="pwo" data-a="verPw" data-v="'+f+'" aria-pressed="'+v+'" aria-label="Mostrar '+lbl.toLowerCase()+'">'+ic(v?'eyeoff':'eye',22)+'</button></div>'+(er?'<small class="pwe" id="pwe_'+f+'" role="alert">'+esc(er)+'</small>':'')+'</div>';};
-  if(d.mode==='sent')return '<p>'+esc(d.msg||'')+'</p><p class="mut sm-t">Si no lo ves en un par de minutos, fijate en spam.</p><button class="btn pri wide" data-a="'+(Sync.user()?'close" data-v="m2">Listo':'loginMode" data-v="in">Ya está, entrar')+'</button>';
-  if(d.mode==='forgot')return '<p class="mut sm-t">Te mando un link para elegir una contraseña nueva.</p>'+em+
-   '<button class="btn pri wide" data-a="loginGo"'+dis+'>'+(d.busy?'Mandando…':'Mandarme el link')+'</button><button class="btn line wide" data-a="loginMode" data-v="'+(Sync.user()?'chgpw':'in')+'">Volver</button>';
+  if(d.mode==='code'){const su=d.para==='signup',er=d.err&&d.err.f==='code'?d.err.t:'',m='<b class="cod-m">'+esc(d.email)+'</b>';
+    return '<p>'+(d.unconf?'Falta confirmar tu cuenta. Escribí el código que te mandamos a '+m+' o pedí otro.':su?'Te mandamos un mail con 6 números a '+m+'.':'Si '+m+' tiene cuenta, te llega un mail con 6 números.')+'</p>'+
+     '<div class="field"><label for="pw_code">Código</label><input id="pw_code" class="cod" type="text" inputmode="numeric" autocomplete="one-time-code" enterkeyhint="done" value="'+esc(d.code||'')+'" data-i="d" data-f="code" placeholder="000000"'+(er?' aria-invalid="true" aria-describedby="pwe_code"':'')+'>'+(er?'<small class="pwe" id="pwe_code" role="alert">'+esc(er)+'</small>':'')+'</div>'+
+     '<button class="btn pri wide" data-a="loginGo"'+(d.busy===true?dis:d.busy?' disabled':'')+'>'+(d.busy===true?'Revisando…':su?'Confirmar mi cuenta':'Seguir')+'</button>'+
+     '<button class="btn wide" id="codOtro" data-a="codeOtro"'+(d.busy||codFalta(d)?' disabled':'')+'>'+codOtroT(d)+'</button>'+
+     '<p class="mut sm-t">Puede tardar un par de minutos. Si no lo ves, fijate en spam.</p>'+
+     '<p class="tc sm-t login-sw">'+(Sync.user()?'<button class="lnk" data-a="loginMode" data-v="chgpw">Volver</button>':'¿No es ese mail? <button class="lnk" data-a="loginMode" data-v="'+(su?'up':'forgot')+'">Cambiarlo</button>')+'</p>';}
+  if(d.mode==='forgot')return '<p class="mut sm-t">Te mandamos un código de 6 números por mail para elegir una contraseña nueva.</p>'+(Sync.user()?'<p>Va a <b class="cod-m">'+esc(d.email)+'</b></p>':em)+
+   '<button class="btn pri wide" data-a="loginGo"'+dis+'>'+(d.busy?'Mandando…':'Mandarme el código')+'</button><button class="btn line wide" data-a="loginMode" data-v="'+(Sync.user()?'chgpw':'in')+'">Volver</button>';
   if(d.mode==='chgpw')return pw('Contraseña actual','cur','current-password','')+pw('Contraseña nueva','pw','new-password')+pw('Repetí la nueva','pw2','new-password','')+
    '<p class="mut sm-t">Si usás Swole en otro dispositivo, ahí vas a tener que entrar de nuevo.</p>'+
    '<button class="btn pri wide" data-a="loginGo"'+dis+'>'+(d.busy?'Guardando…':'Guardar contraseña')+'</button><button class="btn line wide" data-a="loginMode" data-v="forgot">Me olvidé la actual</button>';
-  if(d.mode==='newpw')return '<p class="mut sm-t">Elegí tu contraseña nueva para <b>'+esc(d.email)+'</b>.</p>'+pw('Contraseña nueva','pw','new-password')+
+  if(d.mode==='newpw')return '<p class="mut sm-t">Elegí tu contraseña nueva para <b class="cod-m">'+esc(d.email)+'</b>.</p>'+pw('Contraseña nueva','pw','new-password')+pw('Repetí la nueva','pw2','new-password','')+
    '<button class="btn pri wide" data-a="loginGo"'+dis+'>'+(d.busy?'Guardando…':'Guardar contraseña')+'</button>';
   const up=d.mode==='up';
   return '<p class="mut sm-t">'+(up?'Guardá todo en la nube y usá Swole en el celular y la compu a la vez.':db.profile||db.logs.length?'Lo que ya tenés en este dispositivo se une con lo de la nube.':'Entrá y volvés a tener todo lo que guardaste en tu cuenta.')+'</p>'+
@@ -667,7 +676,6 @@ function loginHTML(d){
    (up?'<label class="terms-ok"><input type="checkbox" data-a="termsTog"'+(d.ok?' checked':'')+'><span>Tengo '+MIN_AGE+' años o más y acepto los <a href="info/terminos.html" target="_blank" rel="noopener">Términos</a> y la <a href="info/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>. Si tengo menos de 18, mi madre, padre o tutor está de acuerdo.</span></label>'+
     '<label class="terms-ok"><input type="checkbox" data-a="termsTog" data-v="salud"'+(d.salud?' checked':'')+'><span>Acepto que Swole guarde en la nube mis datos del cuerpo y de salud (peso, medidas, sueño, comidas y lesiones que cargue) para calcular mis niveles y armar mis rutinas.</span></label>':'')+
    '<button class="btn pri wide" data-a="loginGo"'+dis+'>'+(d.busy?(up?'Creando…':'Entrando…'):(up?'Crear cuenta':'Entrar'))+'</button>'+
-   (d.unconf&&!up?'<div class="warn">Tu cuenta todavía no está confirmada. Buscá el email de Swole (fijate en spam) o pedí otro.</div><button class="btn wide" data-a="loginResend">Reenviar email de confirmación</button>':'')+
    (up?'':'<button class="btn line wide" data-a="loginMode" data-v="forgot">Me olvidé la contraseña</button>')+
    '<p class="tc sm-t login-sw">'+(up?'¿Ya tenés cuenta? <button class="lnk" data-a="loginMode" data-v="in">Entrar</button>':'¿Primera vez? <button class="lnk" data-a="loginMode" data-v="up">Crear cuenta</button>')+'</p>';
 }
@@ -831,7 +839,7 @@ function modalBody(m,l2){
     case 'welcome':return welcomeHTML(m);
     case 'install':return sheet(Inst.kind()==='app'?'Abrila en tu navegador':'Poné Swole en tu inicio',instHTML(),{l2:true});
     case 'legal':return sheet('Cambió la privacidad','<p>Ahora la política explica mejor qué datos del cuerpo y de salud guarda Swole en la nube: peso, medidas, sueño, comidas y las lesiones que cargues. Sirven para calcular tus niveles y armar tus rutinas. No se venden ni se muestran a nadie.</p><p class="mut sm-t"><a class="lnk" href="info/privacidad.html" target="_blank" rel="noopener">Leer la política</a>. Si no estás de acuerdo, podés bajar tus datos y eliminar la cuenta desde Perfil.</p><button class="btn pri wide" data-a="saludOk">Acepto que los guarde</button><button class="btn line wide" data-a="close" data-v="m2">Ahora no</button>',{l2:true});
-    case 'login':return sheet(LOGIN_T[m.d.mode]||'Tu cuenta',loginHTML(m.d),{l2:true,noClose:m.d.mode==='newpw'});
+    case 'login':return sheet(LOGIN_T[m.d.mode]||'Tu cuenta',loginHTML(m.d),{l2:true,noClose:m.d.mode==='newpw'&&!m.d.ses});
     case 'import':return sheet('Importar datos',csvHTML(m)+'<h4 style="margin:4px 0 6px">Desde una copia de Swole</h4><p class="mut sm-t">Elegí el archivo exportado de Swole o pegá su contenido. Se suma lo que te falte: no se borra nada de lo que tenés.</p><label class="field">Archivo<input type="file" accept=".json,application/json" data-i="file"></label><label class="field">O pegá el texto<textarea id="impTxt" spellcheck="false">'+esc(m.text||'')+'</textarea></label><button class="btn pri wide" data-a="importGo">Importar</button>',{l2:true});
   }
   return '';

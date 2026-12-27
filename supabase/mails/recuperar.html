@@ -8,7 +8,7 @@
 <title>Cambiá tu contraseña de Swole</title>
 </head>
 <body style="margin:0;padding:0;background-color:#F3F0FB;">
-<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#F3F0FB;">Elegí una nueva y seguí entrenando.</div>
+<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#F3F0FB;">Tu código es {{ .Token }}. Escribilo en Swole.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#F3F0FB" style="background-color:#F3F0FB;">
 <tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;font-family:Manrope,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
@@ -20,12 +20,10 @@
 <h1 style="margin:32px 0 0;font-size:34px;line-height:38px;font-weight:800;letter-spacing:-0.5px;color:#FFFFFF;">¿Te olvidaste la contraseña?</h1>
 </td></tr>
 <tr><td bgcolor="#FFFFFF" style="background-color:#FFFFFF;border-radius:0 0 26px 26px;padding:28px;">
-<p style="margin:0 0 24px;font-size:17px;line-height:26px;color:#160D35;">Pasa. Elegí una nueva y seguís entrenando donde quedaste, con todo tu progreso guardado.</p>
+<p style="margin:0 0 24px;font-size:17px;line-height:26px;color:#160D35;">Pasa. Escribí estos 6 números en Swole, elegí una nueva y seguís entrenando donde quedaste, con todo tu progreso guardado.</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>
-<td align="center" bgcolor="#FF9A63" style="background-color:#FF9A63;border-radius:16px;">
-<a href="{{ .ConfirmationURL }}" target="_blank" style="display:block;padding:17px 20px;font-size:17px;line-height:22px;font-weight:800;color:#2B1206;text-decoration:none;">Elegir contraseña nueva</a>
-</td></tr></table>
-<p style="margin:24px 0 0;font-size:14px;line-height:21px;color:#51477A;">El link sirve una sola vez. Si no lo pediste vos, ignorá este mail: tu contraseña sigue siendo la misma.</p>
+<td align="center" bgcolor="#F3F0FB" style="background-color:#F3F0FB;border-radius:16px;padding:20px 8px 20px 16px;font-size:40px;line-height:46px;font-weight:800;letter-spacing:8px;color:#29166F;">{{ .Token }}</td></tr></table>
+<p style="margin:24px 0 0;font-size:14px;line-height:21px;color:#51477A;">Sirve una sola vez y vence en una hora. No se lo pases a nadie. Si no lo pediste vos, ignorá este mail: tu contraseña sigue siendo la misma.</p>
 </td></tr>
 <tr><td align="center" style="padding:18px 20px 0;font-size:13px;line-height:19px;color:#51477A;">Swole, tu app de entrenamiento</td></tr>
 </table>
