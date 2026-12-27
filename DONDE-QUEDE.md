@@ -10,6 +10,13 @@ Actualizado el 27/12/2026. Si hacés un cambio, actualizá esta hoja en la misma
 - **Regla vigente:** nada de funciones nuevas hasta tener 5 testers reales.
 - **Sigue** (pedido de Juan, 27/12): mejorar los muñecos y la foto de comida, que es poco precisa: una hamburguesa salió "hamburguesa más pancho" y hay un solo tipo, sin variantes con o sin lechuga, tomate, etc.
 
+## v131, sin publicar (rama `v131-tutorial`)
+- **Pedido de Juan (27/12):** "el tutorial es espantoso y ni te aparece al principio, quiero q te aparezca y q esté bueno, animado, entendible, explicando las zonas, q scrolle". Falta su OK a lo que vea. Después el código vuelve a quedar congelado.
+- **Por qué no aparecía:** se fijaba una sola vez, 1,6 s después de abrir, y un usuario nuevo a esa altura está en la bienvenida.
+- **Ahora** (`js/tour.js`, entero nuevo): 10 pasos que se deslizan; arriba, un celu en miniatura con las pantallas de verdad y datos de ejemplo. Sale una vez, al final de la bienvenida, a quien no tiene entrenos (`Tour.toca`). Quien ya entrenó lo ve desde Perfil → Ver el tutorial.
+- Las pantallas se dibujan cambiando `db` un instante; no guarda nada y vuelve siempre (`tests/v131.test.js`).
+- En pantallas anchas, mientras está abierto, la hoja de estilos se comporta como en un celu (`comoCelu`).
+
 ## Ramas
 - `main`: lo publicado. Etiquetas `v121` a `v130`.
 - `munecos-robot`: todo el robot, en pausa. Tiene el robot en 6 ejercicios de la app y, en `taller-robot/`, 13 poses más. Primero hay que ver los Reels de técnica de cada ejercicio. Cómo retomarlo: `taller-robot/LEEME.md`, en esa rama. El maniquí original (`xbot.glb`) está en el repo `swole-3d` y no va en este.

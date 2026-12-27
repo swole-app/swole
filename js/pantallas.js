@@ -65,7 +65,7 @@ function diaCard(){
    fila('pill','Creatina',taken?'Tomada hoy':late?'<span style="color:var(--bad)">Falta la de hoy</span>':'Todavía no la marcaste','<button class="ib'+(taken?' ok':'')+'" data-a="creaToggle" data-v="'+t+'" aria-pressed="'+taken+'" aria-label="'+(taken?'Desmarcar la creatina de hoy':'Marcar la creatina como tomada')+'">'+ic('check',18)+'</button>')+'</div>';
 }
 function viewInicio(){
-  const p=db.profile||{},ancha=matchMedia('(min-width:900px)').matches,mas=ancha||!!db.settings.homeMore||!!S.masT,nt=mas?0:coachTips().length;
+  const p=db.profile||{},ancha=matchMedia('(min-width:900px)').matches,mas=ancha||!!db.settings.homeMore,nt=mas?0:coachTips().length;
   return '<div class="home"><div class="home-l"><div class="hello"><h1 class="pg">'+saludo(p.nick)+'</h1></div>'+
    hoyCard()+levelHero()+seasonCard()+'</div><div class="home-r">'+diaCard()+
    (ancha?'':'<button class="mas-b" data-a="homeMore" aria-expanded="'+mas+'"><span class="grow"><b>'+(mas?'Ver menos':'Ver más')+'</b>'+(mas?'':'<small>Recuperación, tu semana y objetivos'+(nt?' · '+plu(nt,'consejo','consejos'):'')+'</small>')+'</span>'+ic('up',18)+'</button>')+
@@ -1115,13 +1115,14 @@ document.addEventListener('pointerdown',e=>{const sv=e.target.closest('svg.chart
 /* ============ Capas como en una app nativa ============ */
 /* Cada ventana abierta suma una entrada al historial: el botón atrás de Android la cierra en vez de salir de la app. */
 let hDepth=0,ignorePop=0,popT=0,layerQ=false,wakeLock=null;
-const openLayers=()=>(S.sessOpen&&db.active?1:0)+(S.modal?1:0)+(S.picker?1:0)+(S.m2?1:0);
+const openLayers=()=>(S.sessOpen&&db.active?1:0)+(S.modal?1:0)+(S.picker?1:0)+(S.m2?1:0)+(typeof Tour!=='undefined'&&Tour.on()?1:0);
 /* estar fuera de Inicio cuenta como un paso más del historial: atrás en Android vuelve a Inicio en vez de cerrar la app */
 const histDepth=()=>openLayers()+(S.tab!=='inicio'?1:0);
 /* hojas donde estás armando algo: tocar afuera o deslizar hacia abajo no las cierra (para eso está la X) */
 const DRAFT_T=['routine','logedit','gen','excreate','comp','import','login','delacc'];
 const isDraft=w=>{const m=w==='m2'?S.m2:S.modal;return !!m&&(DRAFT_T.includes(m.t)||(m.t==='mark'&&m.d.step==='form')||(m.t==='food'&&['new','quick'].includes(m.d.step)));};
 function syncLayers(){if(layerQ)return;layerQ=true;queueMicrotask(()=>{layerQ=false;
+  if(typeof Tour!=='undefined')Tour.auto();
   lockScroll(openLayers()>0);Mov.fondo(openLayers()>0&&!(S.modal&&S.modal.t==='cmd'));
   keepAwake(!!db.active);
   /* history.go tarda: si mientras tanto se suma un paso (cerrar una ventana y tocar una pestaña enseguida) los dos se cruzan y
@@ -1134,6 +1135,8 @@ function syncLayers(){if(layerQ)return;layerQ=true;queueMicrotask(()=>{layerQ=fa
 window.addEventListener('popstate',()=>{
   if(ignorePop>0){ignorePop=0;clearTimeout(popT);syncLayers();return;}
   hDepth=Math.max(0,hDepth-1);
+  /* el tutorial está arriba de todo: atrás lo cierra */
+  if(typeof Tour!=='undefined'&&Tour.on()){Tour.end();return;}
   if(S.modal&&S.modal.t==='recap')clearTimeout(S.recapT);
   /* en la marca, atrás vuelve del formulario a la lista en vez de cerrar todo */
   if(S.m2&&S.m2.t==='mark'&&S.m2.d.step==='form'&&!S.m2.d.direct&&!S.picker&&!isDirty('m2')){S.m2.d.step='pick';try{history.pushState({sw:hDepth+1},'');hDepth++;}catch(e){}renderModal();return;}

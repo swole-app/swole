@@ -1382,25 +1382,57 @@ svg.chart{touch-action:pan-y;cursor:crosshair}
 /* v79: ver un ejercicio desde el selector */
 .pk-view .pick-top .row{gap:10px}.pk-body{display:grid;gap:14px;padding-top:4px}
 .gen-n{font:inherit;color:inherit;text-align:left;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--text) 25%,transparent);text-underline-offset:3px}
-/* v80: tutorial guiado */
-#tour{position:fixed;inset:0;z-index:300;opacity:0;transition:opacity .3s ease}
-#tour.on{opacity:1}
-.t-spot{position:fixed;border-radius:20px;box-shadow:0 0 0 200vmax rgba(6,7,16,.74),0 0 0 2px color-mix(in srgb,var(--acc) 70%,#fff),0 0 26px 4px color-mix(in srgb,var(--acc) 45%,transparent);transition:left .5s var(--e-sheet),top .5s var(--e-sheet),width .5s var(--e-sheet),height .5s var(--e-sheet),border-radius .5s var(--e-sheet);pointer-events:none;animation:tPulse 2.4s ease-in-out infinite}
-.t-spot.none{box-shadow:0 0 0 200vmax rgba(6,7,16,.74);animation:none}
-@keyframes tPulse{50%{box-shadow:0 0 0 200vmax rgba(6,7,16,.74),0 0 0 3px color-mix(in srgb,var(--acc) 85%,#fff),0 0 38px 8px color-mix(in srgb,var(--acc) 55%,transparent)}}
-.t-card{position:fixed;background:color-mix(in srgb,var(--surf) 92%,transparent);border:1px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:22px;padding:18px 18px 14px;box-shadow:0 24px 60px -18px rgba(0,0,0,.7);transition:top .45s var(--e-sheet)}
-.t-card.in{animation:tIn .45s var(--e-out) both}
-@keyframes tIn{from{opacity:0;transform:translateY(10px) scale(.97)}}
-.t-h{display:block;font:800 21px/1.15 var(--f-d);letter-spacing:-.02em;margin-bottom:6px}
-.t-card p{color:var(--mut);font-size:15px;line-height:1.45}
-.t-big{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;margin-bottom:12px;color:var(--acc-ink);background:var(--acc)}
-.t-dots{display:flex;gap:5px;margin:14px 0 2px}.t-dots i{height:5px;flex:1;max-width:22px;border-radius:12px;background:var(--line);transition:background .3s}.t-dots i.done{background:color-mix(in srgb,var(--acc) 45%,var(--line))}.t-dots i.on{background:var(--acc)}
-.t-btns{display:flex;align-items:center;gap:8px;margin-top:12px}
-.t-topics{display:grid;gap:6px;margin-top:12px}
-.t-topics button{display:flex;align-items:center;gap:10px;text-align:left;padding:10px;border-radius:18px;background:var(--raise);border:1px solid transparent}
-.t-topics b{display:block;font-size:15px}.t-topics small{display:block;color:var(--mut);font-size:12.5px}
-.t-ti{width:34px;height:34px;flex:none;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 18%,var(--raise));color:var(--acc)}
-html.touring .nav,html.touring .top{z-index:auto}
+/* ---- tutorial (v131): textos que se deslizan y arriba un celu con la app de verdad ---- */
+#tour{position:fixed;inset:0;z-index:300;background:var(--bg);color:var(--text);opacity:0;transition:opacity .25s ease;outline:0;overflow:hidden;--tu-top:calc(env(safe-area-inset-top,0px) + 56px);--tu-pie:calc(env(safe-area-inset-bottom,0px) + 80px);--tu-txt:172px;--tu-paso:calc(var(--tu-txt) + var(--tu-pie))}
+#tour.on{opacity:1}#tour.ya{transition:none}
+.tu-sc{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none}
+/* cada paso mide solo lo que ocupa su texto: con un deslizado corto ya pasa al otro (el de al lado queda tapado por el celu o el botón) */
+.tu-sc{scroll-padding-top:calc(100% - var(--tu-paso))}
+.tu-sc::before{content:"";display:block;height:calc(100% - var(--tu-paso))}
+.tu-sc::-webkit-scrollbar{display:none}
+.tu-p{height:var(--tu-paso);scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:0 24px var(--tu-pie);box-sizing:border-box;opacity:.25;transition:opacity .25s ease}
+.tu-p.on{opacity:1}
+.tu-t{height:var(--tu-txt);padding-top:14px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center}
+.tu-p h2{font:800 27px/1.12 var(--f-d);letter-spacing:-.02em;margin:0 0 8px}
+.tu-p p{color:var(--mut);font-size:16.5px;line-height:1.42;max-width:34ch;margin:0;text-wrap:balance}
+.tu-z{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--acc);margin-bottom:6px}
+.tu-top{position:absolute;left:0;right:0;max-width:560px;margin:0 auto;box-sizing:border-box;top:0;height:var(--tu-top);padding:env(safe-area-inset-top,0px) 10px 0 20px;display:flex;align-items:center;gap:12px;background:var(--bg);z-index:2}
+.tu-bar{flex:1;height:5px;border-radius:9px;background:var(--line);overflow:hidden}
+.tu-bar i{display:block;height:100%;border-radius:9px;background:var(--acc);transform-origin:left;transform:scaleX(.1)}
+.tu-x{min-width:44px;min-height:44px;padding:0 12px;font-weight:700;font-size:15px;color:var(--mut)}
+.tu-esc{position:absolute;left:0;right:0;top:var(--tu-top);bottom:calc(var(--tu-pie) + var(--tu-txt));display:flex;justify-content:center;align-items:flex-start;background:var(--bg);pointer-events:none;z-index:1;overflow:hidden}
+.tu-esc::before,.tu-esc::after{content:"";position:absolute;z-index:1;left:0;right:0;height:22px}
+.tu-esc::before{top:0;height:8px;background:linear-gradient(var(--bg),transparent)}.tu-esc::after{bottom:0;background:linear-gradient(transparent,var(--bg))}
+.tu-cel{position:relative;flex:none;transition:transform .6s var(--e-mov);border-radius:30px;overflow:hidden;background:var(--bg);box-shadow:0 0 0 5px var(--raise),0 18px 44px -18px rgba(0,0,0,.6);-webkit-user-select:none;user-select:none}
+.tu-app{position:absolute;left:0;top:0;width:390px;transform-origin:0 0;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.tu-app .tu-cab{position:relative;inset:auto;flex:none;z-index:2;height:66px;padding-top:0;box-sizing:border-box}
+.tu-vs{position:relative;flex:1;min-height:0}
+.tu-v{position:absolute;inset:0;overflow:hidden;visibility:hidden;transition:transform .45s var(--e-mov),visibility 0s .45s}
+.tu-v.on{visibility:visible;transition:transform .45s var(--e-mov),visibility 0s}
+.tu-v[data-p=sess] .tu-c{padding-left:0;padding-right:0}
+.tu-v[data-p=sess]{top:-66px;z-index:3;background:var(--bg)}
+.tu-app .sess{position:static;overflow:visible;animation:none}
+.tu-c{display:flow-root;padding:4px 16px 110px;transition:transform .6s var(--e-mov)}
+.tu-c.pasea{animation:tuPasea 9s var(--e-mov) 1s infinite alternate}
+@keyframes tuPasea{0%,12%{transform:none}88%,100%{transform:translateY(var(--fin))}}
+.tu-app .nav{position:absolute;left:0;right:0;bottom:0;--nb:10px;transition:transform .4s var(--e-mov)}
+.tu-app.ses .nav{transform:translateY(110%)}
+.tu-foco{position:absolute;left:0;top:0;opacity:0;z-index:5;box-shadow:0 0 0 3px var(--acc),0 0 0 200vmax rgba(8,8,20,.5);transition:transform .55s var(--e-mov),width .55s var(--e-mov),height .55s var(--e-mov),opacity .3s ease}
+.tu-foco.on{opacity:1}
+.tu-dedo{position:absolute;z-index:7;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 0 2px #fff,0 6px 18px rgba(0,0,0,.45);opacity:0;transform:scale(1.5);transition:opacity .2s ease,transform .3s var(--e-out)}
+.tu-dedo.on{opacity:1;transform:none}
+.tu-dedo.ap{opacity:0;animation:tuToca .7s var(--e-out)}
+@keyframes tuToca{0%{opacity:1}30%{opacity:1;transform:scale(.72)}65%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.25)}}
+.tu-menu{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:18px 16px 22px;border-radius:30px 30px 0 0;background:var(--surf);box-shadow:0 0 0 200vmax rgba(8,8,20,.5);visibility:hidden;transform:translateY(103%);transition:transform .25s var(--e-in),visibility 0s .25s}
+.tu-menu.on{visibility:visible;transform:none;transition:transform .45s var(--e-sheet)}
+.tu-desc{position:absolute;left:16px;right:16px;bottom:calc(var(--fondo,0px) + 26px);z-index:6;display:flex;align-items:center;gap:10px;padding:14px 18px;border-radius:22px;background:var(--acc);color:var(--acc-ink);font-size:18px;opacity:0;transform:translateY(120%);transition:transform .4s var(--e-out),opacity .2s ease}
+.tu-desc span{margin-left:auto;font:800 22px var(--f-d);font-variant-numeric:tabular-nums}
+.tu-desc.on{opacity:1;transform:none}
+.tu-pie{position:absolute;left:0;right:0;bottom:0;height:var(--tu-pie);padding:12px 20px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;gap:10px;align-items:center;justify-content:center;background:var(--bg);z-index:2;box-sizing:border-box}
+.tu-pie .btn{flex:1;min-height:54px;font-size:17px;max-width:420px}
+.tu-pie .ib{width:54px;height:54px;flex:none}.tu-pie .ib[hidden]{display:none}
+html.calm #tour *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){#tour *{animation:none!important;transition:none!important}}
 /* etiquetas que bajan de renglón sin pisarse */
 .tag{display:inline-flex;align-items:center;line-height:1.3;max-width:100%;vertical-align:middle;margin:2px 0}
 
@@ -2091,7 +2123,6 @@ body.scrolled .cab{border-bottom-color:transparent;box-shadow:0 10px 18px -14px 
 .toast{background:var(--noche);color:#fff;border:0;border-radius:22px;box-shadow:0 14px 30px -14px rgba(12,8,32,.6)}
 .toast-u{background:var(--noche2);color:#fff;border-radius:99px}
 .pillb{border-radius:26px}
-.t-card{background:var(--surf);border:0;border-radius:26px}
 .sleep-o button{border:0;border-radius:18px;background:var(--raise)}
 .k-agu{--k:var(--agu)}.k-ros{--k:var(--ros)}
 

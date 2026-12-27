@@ -623,7 +623,7 @@ const ACTIONS={
   /* un solo lugar para crear rutinas */
   newrOpen(){S.modal={t:'newr'};render();},
   newrGo(v){S.modal=null;ACTIONS[v]();},
-  homeMore(){db.settings.homeMore=!db.settings.homeMore;S.masT=0;save();render();},
+  homeMore(){db.settings.homeMore=!db.settings.homeMore;save();render();},
   newR(){S.modal={t:'routine',d:{id:null,name:'',days:[],items:[]}};render();},
   editR(v){const r=db.routines.find(x=>x.id===v);if(!r)return;S.modal={t:'routine',d:JSON.parse(JSON.stringify(r))};render();},
   rDay(v){const d=S.modal.d,n=+v;d.days=d.days.includes(n)?d.days.filter(x=>x!==n):d.days.concat(n);renderModal();},
