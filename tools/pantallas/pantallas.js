@@ -38,6 +38,11 @@ module.exports={T,list:[
 ['x_toast',`tab('nutri');toast('Alimento borrado',()=>{})`],['x_toastlargo',`tab('inicio');toast('No se pudo guardar en este celu (sin espacio). Bajá una copia desde Perfil para no perder nada.')`],['x_toastmodal',`ACTIONS.genOpen();toast('Quitaste Press inclinado con mancuernas',()=>{})`],['x_rankup',`rankUpScene(5,6)`,1500]
 ]};
 
+/* v129: cartel para instalar, según el celu */
+const UA=u=>`Object.defineProperty(navigator,'userAgent',{configurable:true,get:()=>'${u}'});`,AND='Mozilla/5.0 (Linux; Android 15; Pixel 8) Chrome/140.0 Mobile Safari/537.36';
+module.exports.list.push(['i_ios',`Sync.user=()=>({id:'me',email:'a@b.c'});ACTIONS.instOpen()`],['i_ios_sin',`ACTIONS.instOpen()`],['i_and',UA(AND)+`ACTIONS.instOpen()`],
+['i_and_boton',UA(AND)+`{const e=new Event('beforeinstallprompt');window.dispatchEvent(e);}ACTIONS.instOpen()`],['i_insta',UA('Mozilla/5.0 (iPhone; CPU iPhone OS 18_5) Mobile/15E148 Instagram 400.0')+`ACTIONS.instOpen()`],
+['i_nuevo',`db=normalize(null);db.settings.look2=1;MEMO=null;DATA_V++;S.modal={t:'onb',step:0,d:{sex:'m',goal:'recomp',sports:[],nick:''}};ACTIONS.instOpen()`]);
 /* v120 */
 const V=[['z_ini',`tab('inicio')`],['z_ini_mas',`db.settings.homeMore=true;tab('inicio')`],['z_ini_sug',`db.routines.forEach(r=>r.days=[]);tab('inicio')`],['z_ini_hecho',`db.logs[0].date=today();DATA_V++;MEMO=null;tab('inicio')`],['z_ini_act',LIVE+`S.sessOpen=false;tab('inicio')`],['z_ini_sueno',`db.settings.sleep={[today()]:4};db.creatine[today()]=1;tab('inicio')`],['z_ini_2',`db.routines[1].days=[new Date().getDay()];tab('inicio')`],
 ['z_ini_soc',SOC+`db.settings.homeMore=true;tab('inicio')`],['z_ini_vacio',`db=normalize({profile:db.profile,settings:db.settings});MEMO=null;DATA_V++;tab('inicio')`],['z_rut',`tab('entrenar','rutinas')`],['z_rut_vacio',`db=normalize({profile:db.profile,settings:db.settings});MEMO=null;DATA_V++;tab('entrenar','rutinas')`],['z_newr',`tab('entrenar','rutinas');ACTIONS.newrOpen()`],

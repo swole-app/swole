@@ -3,7 +3,8 @@ Actualizado el 27/12/2026. Si hacés un cambio, actualizá esta hoja en la misma
 
 ## Hoy
 - **Publicada:** v128 en https://swole-app.github.io/swole/, desde el repo swole-app/swole (27/12/2026, con el OK de Juan: "si publícala pero q se llame v125"). Se muestra como "versión 125"; por dentro sigue la cuenta, porque la etiqueta v125 ya es de otra.
-- **Mudanza a medias:** la página vieja, https://laburodigital.github.io/swole/, sigue prendida en la v125 (repo LaburoDigital/swole) y no se apaga. Falta que Juan cambie las direcciones en Supabase: hasta entonces "Me olvidé la contraseña" lleva a la vieja. Pasos en `docs/mudanza.md`.
+- **Lista, sin publicar:** v129 en la rama local `v129-gente-nueva` (se va a mostrar como "versión 126"). Falta el OK de Juan.
+- **Mudanza:** los mails y los links ya llevan a la página nueva (comprobado el 27/12). La vieja, https://laburodigital.github.io/swole/, sigue prendida en la v125 y no se apaga.
 - **Muñecos:** los dibujados de siempre en los 154 ejercicios. El robot 3D salió de la app.
 - **Copia para probar sin tocar datos reales** (solo la ve Juan): https://claude.ai/artifact/Sv8oZZJsTLKi99UpPuLfW5. Se arma con `tools/pantallas/copia.js`.
 - **Regla vigente:** nada de funciones nuevas hasta tener 5 testers reales.
@@ -15,6 +16,14 @@ Actualizado el 27/12/2026. Si hacés un cambio, actualizá esta hoja en la misma
 
 ## Volver atrás, si algo no gusta
 En `main`: `git revert --no-edit v124..v125` (saca las animaciones), `v123..v125` (deja los colores y vuelve a los niveles de antes) o `v122..v125` (vuelve al look de la v122). Las tres están probadas y no chocan, pero **traen de vuelta el robot en 6 ejercicios**, porque esas versiones lo tenían: si no se quiere, hay que sacarlo otra vez (mirar qué toca el commit "Sale el robot"). Después `node tools/version.js` con el número que sigue, `npm test`, commit y push. El número siempre sube: si no, los celulares se quedan con lo guardado. Los datos de la gente no se pierden.
+
+## Qué trae la v129 (para que la pruebe gente de afuera)
+- **Cartel de instalar** (`Inst` e `instHTML` en `js/extras.js`): sale solo la primera vez, encima de la bienvenida, y queda en Perfil. iPhone: pasos con Compartir. Android: botón "Instalar" si Chrome lo permite; si no, pasos. Adentro de Instagram o TikTok: abrir en el navegador o copiar el link. No sale en la compu, ya instalada ni encima de un link. Se anota en `swole.inst`.
+- **Sin equipo:** ni banco, ni paralelas, ni cajón (`POOL.bw`). "Solo calistenia" sigue con paralelas (`POOL.cali`).
+- **La bienvenida pregunta con qué entrenás.** Antes daba por hecho gimnasio completo.
+- **Arreglo:** el que creaba la cuenta en la bienvenida se quedaba sin rutinas armadas (`afterLogin`).
+- **Permiso aparte para datos de salud** al crear cuenta, privacidad versión 2 y mail de soporte (`SOPORTE_MAIL`).
+- Lo controla `tests/v129.test.js`.
 
 ## Qué trae la v128 (cambiar contraseña)
 - **Perfil → Cuenta → Cambiar contraseña:** actual, nueva y repetir (`passOpen`, modo `chgpw` de `loginHTML`, `passGo` en `js/sync.js`). Primero entra con la actual; si está mal, no cambia nada. El error sale abajo del campo. Supabase cierra la sesión en los otros dispositivos.
@@ -66,8 +75,8 @@ Juan pidió que la información sea correcta. La escala la aprobó él: Élite e
 
 ## Qué falta para darla por sólida
 **Depende de Juan**
-1. **Cuentas nuevas.** Crear una cuenta funciona: "Confirm email" está apagado y las 4 cuentas que hay entraron bien (mirado en Supabase el 23/12). Lo que no anda para otra gente es "Me olvidé la contraseña", porque el mail no les llega. Hace falta un dominio propio y un servicio de mail conectado a Supabase (pasos en `LEEME.md`). Con eso andando conviene volver a prender la confirmación.
-2. **Textos legales.** Leer y aprobar `info/terminos.html` e `info/privacidad.html`, y elegir un mail de soporte (va en `SOPORTE_MAIL`, en `info/legal.js`).
+1. **Mails.** Recuperar contraseña anda por el Gmail de Swole (27/12). Falta pegar las plantillas nuevas de `supabase/mails/` en Supabase. "Confirm email" está apagado: conviene dejarlo así mientras se prueba, porque el tope de mails por hora trabaría el registro si entra mucha gente junta.
+2. **Textos legales.** Leer y aprobar `info/terminos.html` e `info/privacidad.html`. Inscribir la base en la URCDP.
 3. **Android real.** Nunca se probó en uno. Con uno prestado, 20 minutos con `docs/checklist-celu.md`. Lo que más interesa: atrás, sin conexión, fluidez y foto de comida.
 4. **5 testers reales** de la edad a la que apunta, y anotar qué usan y dónde se traban.
 5. **Mirar los reportes.** Quedan en Supabase, tabla `swole_report`, y no avisan solos.

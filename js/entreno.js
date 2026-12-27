@@ -379,7 +379,7 @@ function patsOf(id){const s=new Set();Object.values(POOL).forEach(P=>Object.keys
 function similarEx(id,ctx){
   const src=exById(id);if(!src)return[];ctx=ctx||{};
   const sp=patsOf(id),skip=new Set(ctx.skip||[]),BW=['Peso corporal','Barra fija','Paralelas','Anillas','Barra vertical','Cajón','Banda'];
-  const okEq=e=>!ctx.eq||ctx.eq==='gym'||BW.includes(e.eq)||(ctx.eq==='dumb'&&/Mancuerna|Kettlebell/.test(e.eq));
+  const okEq=e=>!ctx.eq||ctx.eq==='gym'||(BW.includes(e.eq)&&!(ctx.eq==='bw'&&!genPrefs().goals.includes('cali')&&sinBarras(e)))||(ctx.eq==='dumb'&&/Mancuerna|Kettlebell/.test(e.eq));
   const ov=(a,b)=>a.filter(x=>b.includes(x)).length;
   return allEx().filter(e=>e.id!==id&&!e.hidden&&!e.sport&&(!e.power||src.power)&&(!e.joint||src.joint)&&!skip.has(e.id)&&!!e.time===!!src.time&&okEq(e)&&!(ctx.inj&&ctx.inj.length&&injBad(e.id,'',ctx.inj)))
     .map(e=>{const pp=ov(src.p,e.p),ps=ov(src.p.concat(src.s),e.p.concat(e.s)),pt=[...patsOf(e.id)].some(k=>sp.has(k));
@@ -564,8 +564,8 @@ const INJ={hom:{n:'Hombro',pat:['vpush','lateral','fly'],m:['hombros'],ids:['dip
   mun:{n:'Muñeca',pat:['forearm'],m:['antebrazos'],ids:['pushup','kneepush','diamond','archerpush','oapush','pppush','hspu','freehspu','benchdip','frontsquat','pikepush','wallhs','freehs','crow','pllean','tuckpl','advpl','straddlepl','fullpl','planchepush','declpushup','clappush','burpee','bearcrawl','mtclimb','abwheel','goblet']},
   lum:{n:'Espalda baja',pat:['hinge','lumbar','power','rot'],m:['lumbar'],ids:['squat','frontsquat','row','ohp','medslam','goblet','hacksquat','smithsquat','uprightrow','machpress']},
   cad:{n:'Cadera',pat:['hinge','lunge','adductor'],m:['aductores'],ids:['squat','frontsquat','pistol','dragon','shrimp','hacksquat','smithsquat','goblet','sissy']},
-  rod:{n:'Rodilla',pat:['squat','lunge','ext','plyo'],m:['cuadriceps'],ids:[]},
-  tob:{n:'Tobillo',pat:['calf','plyo'],m:['gemelos'],ids:['jumpsquat','lunge','bulgarian','pistol','dragon','shrimp','sissy','stepup']},
+  rod:{n:'Rodilla',pat:['squat','lunge','ext','plyo'],m:['cuadriceps'],ids:['skater']},
+  tob:{n:'Tobillo',pat:['calf','plyo'],m:['gemelos'],ids:['jumpsquat','skater','lunge','bulgarian','pistol','dragon','shrimp','sissy','stepup']},
   cue:{n:'Cuello',pat:['neck'],m:[],ids:['shrug','ohp','hspu','freehspu','wallhs','freehs','uprightrow','machpress']}};
 function injBad(id,pt,inj){const ex=exById(id);return(inj||[]).some(k=>{const I=INJ[k];return I&&(I.pat.includes(pt)||I.ids.includes(id)||(ex&&ex.p||[]).some(m=>I.m.includes(m)));});}
 /* el objetivo que manda en series y repeticiones (calistenia se suma como bloque de habilidades) */
@@ -581,11 +581,14 @@ const POOL={
     rot:['russian'],biceps:['dbcurl','hammer'],triceps:['diamond','benchdip'],lateral:['lateral'],rear:['dbrow','austrow','lateral'],plyo:['jumpsquat'],
     power:['kbswing'],carry:['farmer'],neck:['neckiso'],adductor:['copenhagen'],forearm:['hammer','farmer'],lumbar:['nordic'],ext:['airsquat'],fly:['dbfly']},
   bw:{squat:['airsquat','shrimp','pistol','dragon'],hinge:['nordic','jumpsquat'],hpush:['kneepush','pushup','diamond','archerpush','oapush'],
-    vpush:['pushup','pppush','hspu','freehspu'],hpull:['austrow'],vpull:['austrow','pullup','archerpull','muscleup'],lunge:['airsquat','shrimp','pistol'],
-    hcurl:['nordic'],calf:['jumpsquat'],core:['plank','legraise','tucklsit','lsit'],rot:['russian'],biceps:['austrow'],triceps:['benchdip','dips','diamond'],
-    lateral:['pppush'],rear:['austrow'],plyo:['jumpsquat'],power:['jumpsquat'],carry:['plank'],neck:['neckiso'],adductor:['copenhagen'],
+    vpush:['pikepush','pushup','pppush','hspu','freehspu'],hpull:['austrow'],vpull:['austrow','pullup','archerpull','muscleup'],lunge:['airsquat','shrimp','pistol'],
+    hcurl:['nordic'],calf:['jumpsquat'],core:['plank','legraise','hollow'],rot:['russian'],biceps:['austrow'],triceps:['diamond'],
+    lateral:['pppush'],rear:['austrow'],plyo:['jumpsquat'],power:['jumpsquat'],carry:['plank'],neck:['neckiso'],adductor:['skater'],
     forearm:['legraise'],lumbar:['nordic'],ext:['airsquat'],fly:['archerpush']}
 };
+/* "Sin equipo" es barra fija y piso: ni banco ni paralelas. "Solo calistenia" sí cuenta con paralelas */
+POOL.cali=Object.assign({},POOL.bw,{core:['plank','legraise','tucklsit','lsit'],vpush:['pushup','pppush','hspu','freehspu'],triceps:['benchdip','dips','diamond'],adductor:['copenhagen']});
+const PARQUE={'Paralelas':1,'Banco':1,'Anillas':1,'Cajón':1},sinBarras=e=>e.id==='dips'||!!PARQUE[e.eq];
 const DAYT={
   fullA:{n:'Cuerpo completo A',p:['squat','hpush','hpull','hinge','core']},
   fullB:{n:'Cuerpo completo B',p:['hinge','vpush','vpull','lunge','core']},
@@ -672,7 +675,7 @@ function genPlan(d){
   if((d.goals||[]).includes('pl'))return plPlan(d);
   const p=db.profile||{},age=p.age||25,eq=d.eq||'gym',lvl=d.lvl||'beg',gs=(d.goals&&d.goals.length?d.goals:['hip']),prim=primGoal(gs);
   const onlyCali=gs.includes('cali'),skills=(d.skills||[]).filter(f=>TREE.some(b=>b.f===f)),mins=+d.min||0;
-  const pool=POOL[onlyCali?'bw':eq]||POOL.gym;
+  const pool=POOL[onlyCali?'cali':eq]||POOL.gym;
   const lvlI={beg:0,int:1,adv:2}[lvl],inj=(d.inj||[]).filter(k=>INJ[k]),bad=(id,pt)=>injBad(id,pt,inj);
   const wk=weekGymDays(),actDays=[0,1,2,3,4,5,6].filter(x=>dayInfo(x).type);
   const days=wk.length?wk:genDays(+d.days||3,actDays),n=days.length;

@@ -1025,6 +1025,43 @@ function techCard(ex){
    (err?'<p class="tech-err">'+ic('x',14)+'<span><b>Error común:</b> '+esc(err)+'</span></p>':'')+'</div></div>'+vidSlot(ex);
 }
 
+/* ============ Instalar: poner Swole en la pantalla de inicio ============ */
+const Inst=(()=>{
+  const K='swole.inst',LINK='https://swole-app.github.io/swole/',ua=()=>navigator.userAgent||'';
+  let ev=null;
+  const ios=()=>/iPhone|iPad|iPod/.test(ua())||(/Macintosh/.test(ua())&&navigator.maxTouchPoints>1);
+  const inst=()=>matchMedia('(display-mode: standalone)').matches===true||navigator.standalone===true;
+  /* '' = ya instalada o en una compu · app = navegador de adentro de Instagram y parecidos, que no deja instalar */
+  const kind=()=>inst()?'':/Instagram|FBAN|FBAV|TikTok|musical_ly|Bytedance/i.test(ua())?'app':ios()?'ios':/Android/.test(ua())?'and':'';
+  const seen=()=>{try{return !!localStorage.getItem(K);}catch(e){return true;}};
+  const mark=()=>{try{localStorage.setItem(K,'1');}catch(e){}};
+  const abierta=()=>!!(S.m2&&S.m2.t==='install');
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(abierta())renderModal();});
+  window.addEventListener('appinstalled',()=>{ev=null;mark();if(abierta())S.m2=null;render();toast('Listo: Swole ya está en tu inicio');});
+  return{kind,ready:()=>!!ev,link:LINK,
+    open(){S.m2={t:'install'};render();},
+    first(q,h){if(!kind()||seen()||db.active||S.m2||/[?&](go|rutina|amigo)=/.test(q||'')||/access_token|error_description/.test(h||''))return false;mark();S.m2={t:'install'};render();return true;},
+    async go(){if(!ev)return;const e=ev;ev=null;let ok=false;try{e.prompt();ok=(await e.userChoice).outcome==='accepted';}catch(x){}if(ok&&abierta())S.m2=null;render();},
+    async copy(){try{await navigator.clipboard.writeText(LINK);toast('Link copiado: pegalo en tu navegador');}catch(e){const i=$('#instLink');if(i&&i.select){i.focus();i.select();}toast('Mantené apretado el link para copiarlo');}}};
+})();
+function instHTML(){
+  const k=Inst.kind(),paso=l=>'<ol class="inst">'+l.map((x,i)=>'<li><i>'+(i+1)+'</i><span>'+x+'</span></li>').join('')+'</ol>',ico=n=>'<span class="inst-i">'+ic(n,17)+'</span>';
+  const seguir='<button class="btn line wide" data-a="close" data-v="m2">Seguir en el navegador</button>';
+  const cab='<div class="inst-h"><img src="icons/icon-192.png" alt="" width="64" height="64"><p>Se abre con un toque, a pantalla completa y sin internet. Es gratis y no pasa por ninguna tienda.</p></div>';
+  if(k==='app'){const n=/iPhone|iPad|iPod/.test(navigator.userAgent)?'Safari':'Chrome';
+    return '<p>Estás viendo Swole adentro de otra app. Desde acá no se puede instalar y lo que cargues se puede perder.</p>'+
+     paso(['Tocá los tres puntos '+ico('more')+' de arriba','Elegí <b>Abrir en el navegador</b> (o en '+n+')'])+
+     '<label class="field">O copiá el link y pegalo en '+n+'<input id="instLink" type="text" readonly value="'+Inst.link+'"></label>'+
+     '<button class="btn pri wide" data-a="instCopy">'+ic('link',18)+' Copiar el link</button><button class="btn line wide" data-a="close" data-v="m2">Seguir acá igual</button>';}
+  if(k==='ios'){const sin=db.profile&&!Sync.user();
+    return cab+(sin?'<div class="warn"><b>Primero creá tu cuenta.</b> En el iPhone, el ícono arranca vacío: con la cuenta entrás y aparece todo lo que ya cargaste.</div><button class="btn pri wide" data-a="instAcct">Crear cuenta</button>':'')+
+     paso(['Tocá Compartir '+ico('share')+'. Si no lo ves, está en los tres puntos '+ico('more')+' al lado de la dirección','Bajá y elegí <b>Agregar a inicio</b> '+ico('plus'),'Tocá <b>Agregar</b> y abrí Swole desde el ícono'+(Sync.user()?'. La primera vez, entrá con tu cuenta':'')])+seguir;}
+  if(Inst.ready())return cab+'<button class="btn pri wide" data-a="instGo">'+ic('plus',18)+' Instalar Swole</button>'+seguir;
+  return cab+paso(['En Chrome, tocá los tres puntos '+ico('more')+' de arriba a la derecha','Elegí <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>','Confirmá con <b>Instalar</b>'])+seguir;
+}
+/* en Perfil queda siempre a mano, hasta que esté instalada */
+function instCard(){return Inst.kind()||Inst.ready()?'<div class="card row"><div class="grow"><b>Swole en tu inicio</b><br><span class="mut sm-t">Como una app más, con su ícono</span></div><button class="btn sm" data-a="instOpen">'+ic('plus',16)+' Instalar</button></div>':'';}
+
 /* ============ Recordatorios en el celular (notificaciones push) ============ */
 const Push=(()=>{
   const ok=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;

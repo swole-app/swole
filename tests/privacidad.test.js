@@ -23,7 +23,7 @@ function intentarRegistro(age, ok) {
   const { g, ctx } = conEdad(age);
   const toasts = [];
   vm.runInContext('toast = m => __t.push(m); renderModal = () => {};', Object.assign(ctx, { __t: toasts }));
-  vm.runInContext(`S.m2 = {t:'login', d:{mode:'up', email:'a@b.co', pw:'123456', ok:${ok}}}; Sync.loginGo();`, ctx);
+  vm.runInContext(`S.m2 = {t:'login', d:{mode:'up', email:'a@b.co', pw:'123456', ok:${ok}, salud:${ok}}}; Sync.loginGo();`, ctx);
   return { toasts, busy: g('S.m2.d.busy') };
 }
 

@@ -68,13 +68,13 @@ test('otra cuenta no ve nada de la anterior; las comidas aprendidas vuelven con 
   assert.equal(A.run('FoodMem.portion("arroz")'), 200);
 });
 
-test('Perfil: la cuenta es lo último, Cerrar sesión arriba de Eliminar, y dice versión 125', async () => {
+test('Perfil: la cuenta es lo último, Cerrar sesión arriba de Eliminar, y dice la versión', async () => {
   const { A } = await listo();
   const h = A.run('S.m2=null;S.modal=null;viewPerfil()');
   const c = h.indexOf('id="salirCard"');
   assert.ok(c > h.indexOf('Reportar'));
   assert.ok(h.indexOf('logoutAsk') > c && h.indexOf('delAccAsk') > h.indexOf('logoutAsk'));
   assert.equal(h.split('logoutAsk').length, 2);
-  assert.match(h, /versión 125</);
+  assert.match(h, /versión 126</);
   assert.ok(!/v?12[67]\b/.test(h));
 });

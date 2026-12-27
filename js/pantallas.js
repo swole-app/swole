@@ -113,7 +113,8 @@ function onbHTML(m){
     else if(q===2)body='<h2 class="onb-t left">Tus medidas</h2><p class="onb-p left">Con esto calculo tus niveles y tus calorías.</p>'+
       '<div class="g2"><label class="onb-lbl">Altura<input class="onb-in" type="number" inputmode="numeric" min="120" max="230" placeholder="cm" value="'+esc(d.height||'')+'" data-i="onb" data-f="height"></label>'+
       '<label class="onb-lbl">Peso<input class="onb-in" type="number" inputmode="decimal" step="0.1" min="30" max="250" placeholder="kg" value="'+esc(d.weight||'')+'" data-i="onb" data-f="weight"></label></div>';
-    else if(q===3){d.goals=d.goals||[];body='<h2 class="onb-t left">¿Qué querés lograr?</h2><p class="onb-p left">Podés elegir varios. Con esto armo tus rutinas y tus calorías.</p><div class="ptiles">'+Object.keys(GEN_GOALS).map(k=>photoTile(k,GEN_GOALS[k].n,GEN_GOALS[k].i,d.goals.includes(k),'onbGoal',k)).join('')+'</div>';btn='Siguiente';}
+    else if(q===3){d.goals=d.goals||[];body='<h2 class="onb-t left">¿Qué querés lograr?</h2><p class="onb-p left">Podés elegir varios. Con esto armo tus rutinas y tus calorías.</p><div class="ptiles">'+Object.keys(GEN_GOALS).map(k=>photoTile(k,GEN_GOALS[k].n,GEN_GOALS[k].i,d.goals.includes(k),'onbGoal',k)).join('')+'</div>'+
+      (d.goals.includes('cali')?'':'<h3 class="onb-q">¿Con qué entrenás?</h3><div class="onb-opts col">'+Object.keys(GEN_EQ).map(k=>'<button class="'+(d.eq===k?'on':'')+'" data-a="onbSet" data-f="eq" data-v="'+k+'" aria-pressed="'+(d.eq===k)+'">'+GEN_EQ[k]+'</button>').join('')+'</div>');btn='Siguiente';}
     else if(q===4){body='<h2 class="onb-t left">Tu semana</h2><p class="onb-p left">Así tus rutinas caen en los días justos. Lo podés cambiar cuando quieras en Perfil.</p>'+weekEditor();}
     else if(q===5){const u=Sync.user();
       body='<div class="onb-art"><div class="onb-cloud">'+ic(u?'check':'cloud',54)+'</div></div><h2 class="onb-t">'+(u?'Tu cuenta está lista':'Guardá tu progreso')+'</h2><p class="onb-p">'+(u?'Todo lo que hagas se guarda en la nube como <b>'+esc(u.email||'')+'</b>.':'Con una cuenta gratis tus entrenos quedan en la nube y usás Swole en el celu y la compu. Si no, todo queda solo en este dispositivo.')+'</p>';
@@ -137,7 +138,7 @@ function onbHTML(m){
 function autoPlan(){
   try{if(db.routines.length||!db.profile)return;
     const g=db.settings.gen||{},goals=(g.goals&&g.goals.length?g.goals:['hip']),only=goals.includes('cali');
-    const d={goals:goals.slice(),eq:only?'home':'gym',lvl:db.profile.trains?'int':'beg',days:3,min:g.min||60,seed:0};
+    const d={goals:goals.slice(),eq:only?'home':GEN_EQ[g.eq]?g.eq:'gym',lvl:db.profile.trains?'int':'beg',days:3,min:g.min||60,seed:0};
     const plan=genPlan(d);if(!plan||!plan.length)return;
     db.settings.gen=Object.assign({},g,{goals:d.goals,eq:d.eq,lvl:d.lvl,min:d.min});
     plan.forEach(r=>{const o={id:uid(),name:r.name,days:r.days,since:today(),items:r.items,rest:r.rest,note:r.note,gen:1,min:r.min};if(r.pl)o.pl=1;db.routines.push(o);});save();
@@ -663,7 +664,8 @@ function loginHTML(d){
   const up=d.mode==='up';
   return '<p class="mut sm-t">'+(up?'Guardá todo en la nube y usá Swole en el celular y la compu a la vez.':db.profile||db.logs.length?'Lo que ya tenés en este dispositivo se une con lo de la nube.':'Entrá y volvés a tener todo lo que guardaste en tu cuenta.')+'</p>'+
    em+pw('Contraseña','pw',up?'new-password':'current-password')+
-   (up?'<label class="terms-ok"><input type="checkbox" data-a="termsTog"'+(d.ok?' checked':'')+'><span>Tengo '+MIN_AGE+' años o más y acepto los <a href="info/terminos.html" target="_blank" rel="noopener">Términos</a> y la <a href="info/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>. Si tengo menos de 18, mi madre, padre o tutor está de acuerdo.</span></label>':'')+
+   (up?'<label class="terms-ok"><input type="checkbox" data-a="termsTog"'+(d.ok?' checked':'')+'><span>Tengo '+MIN_AGE+' años o más y acepto los <a href="info/terminos.html" target="_blank" rel="noopener">Términos</a> y la <a href="info/privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>. Si tengo menos de 18, mi madre, padre o tutor está de acuerdo.</span></label>'+
+    '<label class="terms-ok"><input type="checkbox" data-a="termsTog" data-v="salud"'+(d.salud?' checked':'')+'><span>Acepto que Swole guarde en la nube mis datos del cuerpo y de salud (peso, medidas, sueño, comidas y lesiones que cargue) para calcular mis niveles y armar mis rutinas.</span></label>':'')+
    '<button class="btn pri wide" data-a="loginGo"'+dis+'>'+(d.busy?(up?'Creando…':'Entrando…'):(up?'Crear cuenta':'Entrar'))+'</button>'+
    (d.unconf&&!up?'<div class="warn">Tu cuenta todavía no está confirmada. Buscá el email de Swole (fijate en spam) o pedí otro.</div><button class="btn wide" data-a="loginResend">Reenviar email de confirmación</button>':'')+
    (up?'':'<button class="btn line wide" data-a="loginMode" data-v="forgot">Me olvidé la contraseña</button>')+
@@ -792,7 +794,7 @@ function modalBody(m,l2){
     case 'socuser':return sheet(m.nick||'Opciones',socUserHTML(m),{l2:true});
     case 'report':return sheet(m.d.bug?'Reportar un problema':m.d.kind==='other'?'Contacto y pedidos':'Denunciar',reportHTML(m.d),{l2:true});
     case 'blocked':return sheet('Bloqueados',blockedHTML(m),{l2:true});
-    case 'delacc':return sheet('Eliminar mi cuenta','<p>Se borra <b>para siempre</b>: tu cuenta, todos tus datos en la nube, tus amigos, solicitudes, torneos y recordatorios. También se borra lo que hay en este dispositivo.</p><p class="mut sm-t">No se puede deshacer. Si querés conservar algo, antes hacé una copia en Perfil → Copia de seguridad. Después podés crear una cuenta nueva con el mismo mail.</p><label class="field"><span>Escribí <b>ELIMINAR</b> para confirmar</span><input id="delAccIn" type="text" autocomplete="off" autocapitalize="characters" placeholder="ELIMINAR"></label><div class="g2"><button class="btn" data-a="close" data-v="m2">Cancelar</button><button class="btn bad" data-a="delAccGo"'+(m.busy?' disabled':'')+'>'+(m.busy?'Borrando…':'Eliminar para siempre')+'</button></div>',{l2:true});
+    case 'delacc':return sheet('Eliminar mi cuenta','<p>Se borra <b>para siempre</b>: tu cuenta, todos tus datos en la nube, tus amigos, solicitudes, torneos y recordatorios. También se borra lo que hay en este dispositivo.</p><p class="mut sm-t">No se puede deshacer. Si querés conservar algo, antes bajá una copia en Perfil → Exportar datos. Después podés crear una cuenta nueva con el mismo mail.</p><label class="field"><span>Escribí <b>ELIMINAR</b> para confirmar</span><input id="delAccIn" type="text" autocomplete="off" autocapitalize="characters" placeholder="ELIMINAR"></label><div class="g2"><button class="btn" data-a="close" data-v="m2">Cancelar</button><button class="btn bad" data-a="delAccGo"'+(m.busy?' disabled':'')+'>'+(m.busy?'Borrando…':'Eliminar para siempre')+'</button></div>',{l2:true});
     case 'salir':return sheet('Cerrar sesión',(m.err?'<div class="warn" role="alert">'+esc(m.err)+'</div>':'<p>Primero guardo todo en tu cuenta y después lo saco de este dispositivo. Cuando vuelvas a entrar, está todo.</p>')+
       '<p class="mut sm-t">Tus fotos y videos no se suben: quedan guardados en este dispositivo y los volvés a ver al entrar con esta cuenta.'+((db.settings.push||{}).on?' Los recordatorios de este dispositivo se apagan.':'')+(pfDirty()?' Los cambios del perfil que no guardaste se pierden.':'')+'</p>'+
       '<div class="g2"><button class="btn" data-a="close" data-v="m2">Cancelar</button><button class="btn pri" data-a="logoutGo"'+(m.busy?' disabled aria-busy="true"':'')+'>'+(m.busy?'Guardando…':m.err?'Reintentar':'Cerrar sesión')+'</button></div>',{l2:true});
@@ -827,6 +829,7 @@ function modalBody(m,l2){
     case 'gen':return sheet('Armame una rutina',genHTML(m.d),{l2:true});
     case 'logedit':return sheet('Editar entrenamiento',logEditHTML(m.d));
     case 'welcome':return welcomeHTML(m);
+    case 'install':return sheet(Inst.kind()==='app'?'Abrila en tu navegador':'Poné Swole en tu inicio',instHTML(),{l2:true});
     case 'login':return sheet(LOGIN_T[m.d.mode]||'Tu cuenta',loginHTML(m.d),{l2:true,noClose:m.d.mode==='newpw'});
     case 'import':return sheet('Importar datos',csvHTML(m)+'<h4 style="margin:4px 0 6px">Desde una copia de Swole</h4><p class="mut sm-t">Elegí el archivo exportado de Swole o pegá su contenido. Se suma lo que te falte: no se borra nada de lo que tenés.</p><label class="field">Archivo<input type="file" accept=".json,application/json" data-i="file"></label><label class="field">O pegá el texto<textarea id="impTxt" spellcheck="false">'+esc(m.text||'')+'</textarea></label><button class="btn pri wide" data-a="importGo">Importar</button>',{l2:true});
   }
@@ -980,6 +983,7 @@ function applyPrefs(){const r=document.documentElement,s=db.settings||{};r.class
 function viewPerfil(){
   let h='<h1 class="pg">Tu <em>perfil</em></h1>';
   if(!S.pf)S.pf=Object.assign({sex:'m',age:'',height:'',weight:'',activity:2,goal:'recomp',nick:'',sport:''},db.profile||{});
+  h+=instCard();
   h+=pushCard();
   h+=prefsCard();
   return h+'<div class="card"><div class="hd"><div><h3>Deportes y semana</h3><span class="mut sm-t">Lo usan tus rutinas, la recuperación y las calorías</span></div></div><div class="mbody">'+(db.profile?weekEditor():'')+'</div></div><div class="card"><div class="mbody">'+profileHTML(S.pf)+'</div></div><div class="card row"><div class="grow"><b>Tema</b><br><span class="mut sm-t">'+(effTheme()==='dark'?'Oscuro':'Claro')+'</span></div><button class="btn sm" data-a="theme">'+ic(effTheme()==='dark'?'sun':'moon',16)+' Cambiar</button></div>'+

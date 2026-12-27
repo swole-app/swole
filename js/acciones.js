@@ -280,13 +280,14 @@ const ACTIONS={
     if(q===2&&!(+d.height>=120&&+d.height<=230))return toast('Poné una altura entre 120 y 230 cm');
     if(q===2&&!(+d.weight>=30&&+d.weight<=250))return toast('Poné un peso entre 30 y 250 kg');
     if(q===3&&!(d.goals||[]).length)return toast('Elegí al menos un objetivo');
+    if(q===3&&!d.eq&&!d.goals.includes('cali')){const e=document.querySelector('#modal .onb-q');if(e)e.scrollIntoView({block:'start'});return toast('Falta con qué entrenás: elegí una opción');}
     if(q===4&&weekPend().length)return toast(weekPendMsg());
     if(q===3&&!db.profile){const g=d.goals,goal=g.includes('grasa')?(g.some(x=>x==='hip'||x==='fuerza')?'recomp':'cut'):(g.includes('hip')||g.includes('fuerza'))?'bulk':'recomp';
-      db.profile={sex:d.sex,age:Math.round(+d.age),height:Math.round(+d.height),weight:+d.weight,goal,nick:String(d.nick).trim().slice(0,20),sports:[],week:{},activity:'auto'};setWeight(+d.weight);db.settings.welcomed=1;db.settings.gen={goals:g.slice(),eq:'gym',lvl:'beg'};m.made=1;save();}
+      db.profile={sex:d.sex,age:Math.round(+d.age),height:Math.round(+d.height),weight:+d.weight,goal,nick:String(d.nick).trim().slice(0,20),sports:[],week:{},activity:'auto'};setWeight(+d.weight);db.settings.welcomed=1;db.settings.gen={goals:g.slice(),eq:d.eq||'gym',lvl:'beg'};m.made=1;save();}
     else if(q===3&&db.profile){
       /* volviste atrás y corregiste algo: si el perfil lo creó esta bienvenida, se actualiza (si vino de la nube al entrar, no se pisa) */
       if(m.made){const p=db.profile,w=+d.weight;Object.assign(p,{sex:d.sex,age:Math.round(+d.age),height:Math.round(+d.height),nick:String(d.nick).trim().slice(0,20)});if(w!==p.weight)setWeight(w);}
-      db.settings.gen=Object.assign({},db.settings.gen||{eq:'gym',lvl:'beg'},{goals:d.goals.slice()});save();}
+      db.settings.gen=Object.assign({},db.settings.gen||{eq:'gym',lvl:'beg'},{goals:d.goals.slice()},d.eq?{eq:d.eq}:{});save();}
     m.step++;renderModal();const i=document.querySelector('#modal .onb-in');if(i)setTimeout(()=>i.focus(),350);
   },
   onbBack(){const m=S.modal;if(m.step>0&&!(db.profile&&m.step>=ONB_SLIDES.length+6)){m.step--;renderModal();}},
@@ -434,7 +435,11 @@ const ACTIONS={
   unblock(v){Social.unblock(v).then(()=>{if(S.m2&&S.m2.list)S.m2.list=S.m2.list.filter(r=>r.user_id!==v);renderModal();toast('Desbloqueado');}).catch(e=>toast(Social.errTxt(e)));},
   socNewCode(){S.m2={t:'confirm',title:'Cambiar mi código',msg:'Tu código y tu link de invitación actuales dejan de andar. Tus amigos siguen siendo tus amigos.',act:'socNewCodeGo',ok:'Cambiar'};render();},
   socNewCodeGo(){S.m2=null;Social.newCode().then(c=>{render();toast('Tu código nuevo: '+c);}).catch(e=>toast(Social.errTxt(e)));},
-  termsTog(v,el){if(S.m2&&S.m2.d)S.m2.d.ok=!!(el&&el.checked);},
+  termsTog(v,el){if(S.m2&&S.m2.d)S.m2.d[v==='salud'?'salud':'ok']=!!(el&&el.checked);},
+  instOpen(){Inst.open();},
+  instGo(){Inst.go();},
+  instCopy(){Inst.copy();},
+  instAcct(){ACTIONS.loginOpen('up');},
   socDel(v){const r=S.social&&S.social.friends.find(x=>x.user_id===v);S.m2={t:'confirm',title:'Sacar amigo',msg:'Dejan de verse los dos. '+(r?r.nick:'')+' no recibe ningún aviso.',act:'socDelGo',arg:v,ok:'Sacar'};render();},
   socDelGo(v,el){const id=el&&el.dataset.v||v;S.m2=null;Social.remove(id).then(()=>{render();toast('Listo');}).catch(e=>toast(Social.errTxt(e)));},
   socCard(v){S.m2={t:'fcard',id:v};render();},
@@ -685,10 +690,10 @@ const ACTIONS={
   },
   delAccAsk(){S.m2={t:'delacc',busy:false};render();},
   delAccGo(){const i=$('#delAccIn'),v=(i?i.value:'').trim().toUpperCase();if(v!=='ELIMINAR')return toast('Escribí ELIMINAR para confirmar');
-    S.m2.busy=true;renderModal();Sync.req('/rest/v1/rpc/swole_delete_me',{method:'POST',auth:true,body:{p_confirm:'ELIMINAR'}}).then(()=>{Sync.forget();Store.wipe();db=normalize(null);snap=syncKeys(db);S.m2=null;S.modal=null;S.social=null;goTab('inicio');endRest(false);toast('Tu cuenta y tus datos se borraron para siempre');ACTIONS.startOnb();})
+    S.m2.busy=true;renderModal();Sync.req('/rest/v1/rpc/swole_delete_me',{method:'POST',auth:true,body:{p_confirm:'ELIMINAR'}}).then(()=>{Sync.forget();Store.wipe();db=normalize(null);snap=syncKeys(db);S.m2=S.modal=S.social=S.pf=null;goTab('inicio');endRest(false);toast('Tu cuenta y tus datos se borraron para siempre');ACTIONS.startOnb();})
       .catch(e=>{if(S.m2)S.m2.busy=false;renderModal();toast(!navigator.onLine?'Sin conexión: probá de nuevo con internet':'No se pudo borrar: '+e.message);});},
   wipeAsk(){S.m2={t:'confirm',title:'Borrar todos los datos',msg:Sync.user()?'Se borran tus datos de este dispositivo y se cierra la sesión. Tu copia en la nube no se toca: si volvés a entrar, se recupera.':'Se borran tu perfil, rutinas, entrenamientos y registros de este dispositivo. No se puede deshacer.',act:'wipeGo',ok:'Borrar todo'};render();},
-  wipeGo(){Sync.forget();Store.wipe();db=normalize(null);snap=syncKeys(db);S.m2=null;S.modal=null;goTab('inicio');endRest(false);ACTIONS.startOnb();},
+  wipeGo(){Sync.forget();Store.wipe();db=normalize(null);snap=syncKeys(db);S.m2=S.modal=S.pf=null;goTab('inicio');endRest(false);ACTIONS.startOnb();},
   welNext(){const m=S.modal;if(m.step<WEL.length-1){m.step++;renderModal();}else{db.settings.welcomed=1;save();openProfile();}},
   /* entrar con tu cuenta: el login se abre encima; si lo cerrás, volvés a la bienvenida donde estabas */
   welLogin(){if(!S.modal||S.modal.t!=='onb')ACTIONS.startOnb();ACTIONS.loginOpen();},

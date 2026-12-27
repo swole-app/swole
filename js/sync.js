@@ -208,6 +208,7 @@ const Sync=(()=>{
     if(d.mode!=='newpw'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return toast('Revisá el email');
     if(d.mode==='up'&&tooYoung())return toast('Para crear una cuenta tenés que tener '+MIN_AGE+' años o más. Podés seguir usando Swole en este dispositivo sin cuenta.');
     if(d.mode==='up'&&!d.ok)return toast('Marcá la casilla de edad y términos para seguir');
+    if(d.mode==='up'&&!d.salud)return toast('Marcá la casilla de tus datos de salud para seguir');
     if(d.mode!=='forgot'&&d.mode!=='resend'&&pw.length<6)return toast('La contraseña tiene que tener al menos 6 caracteres');
     d.email=d.mode==='newpw'?d.email:email;d.busy=true;renderModal();
     try{
@@ -222,7 +223,7 @@ const Sync=(()=>{
       }else
       if(d.mode==='up'){
         const j=await req('/auth/v1/signup'+redir(),{method:'POST',body:{email,password:pw}});
-        if(j&&j.access_token){setSess(j);d.busy=false;return afterLogin();}
+        if(j&&j.access_token){setSess(j);d.busy=false;return afterLogin(true);}
         /* Supabase no avisa si el email ya existía: devuelve un usuario sin identidades */
         if(j&&Array.isArray(j.identities)&&!j.identities.length)throw Object.assign(new Error('x'),{code:'user_already_exists'});
         d.mode='sent';d.msg='Te mandamos un email a '+email+' para confirmar la cuenta. Tocá el link y después entrá acá con tu contraseña.';
@@ -236,11 +237,13 @@ const Sync=(()=>{
     }catch(e){toast(authMsg(e));}
     if(S.m2&&S.m2.d===d){d.busy=false;d.pw='';renderModal();}
   }
-  async function afterLogin(){
+  async function afterLogin(nueva){
     S.m2=null;
     traePropio(sess.user.id);
     await run(false);
-    if(S.modal&&(S.modal.t==='profile'&&!S.modal.d.age||S.modal.t==='onb')&&db.profile)S.modal=null;
+    /* si la cuenta se hizo en la bienvenida, falta el final, que arma las rutinas: antes se cerraba acá y quedaba sin plan */
+    if(S.modal&&S.modal.t==='onb'&&S.modal.made&&db.profile&&!db.routines.length&&!db.logs.length&&(nueva||st.s==='ok'))S.modal.step=ONB_N-1;
+    else if(S.modal&&(S.modal.t==='profile'&&!S.modal.d.age||S.modal.t==='onb')&&db.profile)S.modal=null;
     render();
     toast(st.s==='ok'?'Conectado: tus datos están en la nube':'Conectado. Se sincroniza cuando haya conexión');
     if(Social.on())Social.load().then(()=>{Social.addPending();render();}).catch(()=>{});
@@ -278,6 +281,8 @@ try{render();}catch(e){console.error(e);}
 /* un error suelto no deja la app muda */
 {let errT=0;window.addEventListener('error',e=>{if(!e.message||!e.filename||e.filename.indexOf(location.origin)!==0||Date.now()-errT<8000)return;errT=Date.now();S.lastErr=e.message;try{toast('Algo falló. Si se repite, recargá la app.');}catch(x){}});}
 if(!db.profile)ACTIONS.startOnb();
+/* la primera vez, cómo ponerla en la pantalla de inicio (nunca tapa un link: rutina, amigo, acceso directo o mail) */
+try{Inst.first(location.search,location.hash);}catch(e){console.error(e);}
 /* el resumen de la semana pasada se abre solo una vez por semana */
 setTimeout(()=>{try{if(db.profile&&!S.modal&&!S.m2&&!S.sessOpen){const d=recapData();if(d.n&&db.settings.recapSeen!==d.key)openRecap();}}catch(e){}},1400);
 /* la pantalla de carga se va sola */

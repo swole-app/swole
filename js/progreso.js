@@ -290,7 +290,7 @@ const heavyEq=ex=>!ex.time&&!ex.sk&&ex.st&&!/Peso corporal|Barra fija|Paralelas|
 function todayPlan(seed){
   const r=recovery(),p=db.profile||{},age=p.age||25,P=genPrefs(),gs=P.goals,onlyCali=gs.includes('cali');
   const dow=new Date().getDay(),dT=dayInfo(dow),dM=dayInfo((dow+1)%7);
-  const pool=POOL[onlyCali?'bw':P.eq]||POOL.gym;
+  const pool=POOL[onlyCali?'cali':P.eq]||POOL.gym;
   const musOf=pt=>{const ex=exById((pool[pt]||[])[0]);return ex?ex.p:[];};
   const cands=onlyCali?['skPush','skPull','skLegs']:['fullA','fullB','upA','upB','lowA','lowB','push','pull','legs'];
   /* puntaje de cada tipo de día: músculos frescos suman, los cansados restan; piernas no antes de un partido */
@@ -302,7 +302,7 @@ function todayPlan(seed){
   let first=true;
   T.p.forEach((pt,pi)=>{
     const ms=musOf(pt);if(ms.length&&ms.every(k=>r.st[k]==='red'))return;
-    const list=(pool[pt]||[]).filter(id=>exById(id)&&!used.has(id));if(!list.length)return;
+    const list=doable((pool[pt]||[]).filter(id=>exById(id)&&!used.has(id)),lvlI);if(!list.length)return;
     const id=list[Math.min(list.length-1,lvlI)];used.add(id);
     const ex=exById(id),ds=genDose(ex,gs,P.lvl,pt,pi<4,age),it={ex:id,sets:ds[0],reps:ds[1]};
     if(first&&pi<4&&heavyEq(ex)){it.warm=2;first=false;}
@@ -453,7 +453,7 @@ function skillPlan(id){
   if(si>0){const pv=st[si-1],d=dose(pv.n,pv.best,false);items.push({ex:pv.n.id,sets:d[0],reps:Math.max(d[1],pv.n.time?15:5)});}
   const reqs=(XREQ[step.n.id]||[]).concat(si!==ti?(XREQ[id]||[]):[]).filter(([rid,t])=>bestRep(rid)<t);
   reqs.forEach(([rid,t])=>{const e=exById(rid);if(!e||items.some(x=>x.ex===rid))return;const bb=bestRep(rid);items.push({ex:rid,sets:4,reps:e.time?Math.max(10,Math.round((bb||t*.5)*.8)):Math.max(3,Math.round((bb||t*.5)*.75))});});
-  (SK_ACC[b.f]||[]).forEach(a=>{const aid=bw&&BW_ALT[a]?BW_ALT[a]:a,e=exById(aid);if(!e||items.some(x=>x.ex===aid))return;items.push({ex:aid,sets:3,reps:e.time?40:LOWER.includes(e.p[0])?10:8});});
+  (SK_ACC[b.f]||[]).forEach(a=>{const aid=bw&&BW_ALT[a]?BW_ALT[a]:a==='dips'&&bw&&!P.goals.includes('cali')?'pushup':a,e=exById(aid);if(!e||items.some(x=>x.ex===aid))return;items.push({ex:aid,sets:3,reps:e.time?40:LOWER.includes(e.p[0])?10:8});});
   const tg=st[ti].n.ex,from=si>0?st[si-1].n.ex:null;
   const gap=Math.max(1,(tg.sk?tg.sk.b:4)-(from&&from.sk?from.sk.b:from?3:0));
   return{target:id,tg,b,path:st.slice(si,ti+1),done:st.slice(0,si),step:step.n,stepBest:step.best,items:items.slice(0,6),weeks:[Math.max(3,Math.round(gap*1.5)),Math.max(5,Math.round(gap*3))]};
@@ -1018,7 +1018,7 @@ function socUserHTML(m){
 }
 /* lo que ayuda a encontrar un error: versión, celu, navegador, tamaño, pantalla y el último error. Sin datos personales */
 /* la versión que se muestra en Perfil. Juan pidió "versión 125", la del video; los reportes llevan la real (appV) */
-const VERSION_VISTA='125';
+const VERSION_VISTA='126';
 function appV(){const s=document.querySelector('script[src*="?v="]'),m=s&&/\?v=(\d+)/.exec(s.src||'');return m?m[1]:'';}
 function diagTxt(){
   const u=navigator.userAgent||'',v=(re,n)=>{const m=re.exec(u);return n+(m?' '+m[1].replace('_','.'):'');},
