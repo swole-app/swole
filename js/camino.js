@@ -91,7 +91,7 @@ const etaHTML=(l,corto)=>l?'<span class="cam-eta'+(l.ok?' ok':'')+'">'+ic(l.ok?'
 const simKg=ex=>!ex.sk;
 const simE=(ex,d)=>simKg(ex)?e1(ex,d.v,d.reps):d.v;
 const simBase=ex=>(ex.bw||0)*((db.profile&&db.profile.weight)||75);
-const kgDe=(ex,e,reps)=>e/(1+Math.min(reps,15)/30)-simBase(ex);
+const kgDe=(ex,e,reps)=>e/rmF(Math.min(reps,15))-simBase(ex);
 /* extremos de la barra: de tu marca de hoy a 4 niveles más */
 function simLims(ex,d){
   const b=bestE1(ex.id),L=b?Math.max(-1,levelIdx(ex,b.e)):firstL(ex)-1;

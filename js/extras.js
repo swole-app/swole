@@ -1165,7 +1165,7 @@ function toolsHTML(m){
   const tab=m.tab||'rm';
   let h='<div class="seg" style="margin-bottom:12px"><button class="'+(tab==='rm'?'on':'')+'" data-a="toolTab" data-v="rm">1RM y porcentajes</button><button class="'+(tab==='iv'?'on':'')+'" data-a="toolTab" data-v="iv">Intervalos</button></div>';
   if(tab==='rm'){
-    const kg=+m.kg||0,reps=Math.min(15,+m.reps||0),rm=kg>0&&reps>0?kg*(1+reps/30):0;
+    const kg=+m.kg||0,reps=Math.min(15,+m.reps||0),rm=kg>0&&reps>0?kg*rmF(reps):0;
     h+='<div class="g2"><label class="field">Peso (kg)<input type="number" inputmode="decimal" step="0.5" min="0" value="'+esc(m.kg||'')+'" data-i="tool" data-f="kg"></label><label class="field">Repeticiones<input type="number" inputmode="numeric" min="1" max="15" value="'+esc(m.reps||'')+'" data-i="tool" data-f="reps"></label></div>'+
      '<div id="rmOut">'+rmOut(rm)+'</div>';
   }else{
@@ -1649,7 +1649,7 @@ function goalFor(id,R,rid,n){
   if(ex.sk||!tk){if(R&&!b.mia&&tr>=R+3)return null;return fin({kg:tk,reps:tr+1,why:'+1 repetición'},1);}
   R=R||tr;
   /* venís de otra cantidad de repeticiones: el mismo esfuerzo, pasado a las de hoy */
-  if(Math.abs(tr-R)>=3){const st=ex.ph?1:2.5,k=e1(ex,tk,tr)/(1+Math.min(R,15)/30)-(ex.bw||0)*((db.profile&&db.profile.weight)||70);
+  if(Math.abs(tr-R)>=3){const st=ex.ph?1:2.5,k=e1(ex,tk,tr)/rmF(Math.min(R,15))-(ex.bw||0)*((db.profile&&db.profile.weight)||70);
     return fin({kg:Math.max(st,Math.round(clamp(k,tk*.6,tk*1.2)/st)*st),reps:R,why:'ajustado a '+R+' repeticiones'});}
   const dias=Math.round((parseK(today())-parseK(b.date))/864e5);
   if(dias>28)return fin({kg:tk,reps:R,why:'volvés después de '+Math.round(dias/7)+' semanas: mismo peso'});

@@ -1017,7 +1017,7 @@ function socUserHTML(m){
 }
 /* lo que ayuda a encontrar un error: versión, celu, navegador, tamaño, pantalla y el último error. Sin datos personales */
 /* la versión que se muestra en Perfil. La primera que se publicó para la gente fue la 125 (pedido de Juan) y sigue desde ahí; los reportes llevan la real (appV) */
-const VERSION_VISTA='126';
+const VERSION_VISTA='125';
 function appV(){const s=document.querySelector('script[src*="?v="]'),m=s&&/\?v=(\d+)/.exec(s.src||'');return m?m[1]:'';}
 function diagTxt(){
   const u=navigator.userAgent||'',v=(re,n)=>{const m=re.exec(u);return n+(m?' '+m[1].replace('_','.'):'');},

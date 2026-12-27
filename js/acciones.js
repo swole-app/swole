@@ -778,7 +778,7 @@ document.addEventListener('input',e=>{
   else if(i==='item'){S.modal.d.items[+el.dataset.e][f]=el.value;}
   else if(i==='lset'){S.modal.d.entries[+el.dataset.e].sets[+el.dataset.s][f]=el.value;}
   else if(i==='genRep'){S.m2.d.replace=el.checked;}
-  else if(i==='tool'){S.modal[f]=el.value;if(S.modal.tab==='rm'){const o=$('#rmOut'),kg=+S.modal.kg||0,rp=Math.min(15,+S.modal.reps||0);if(o)o.innerHTML=rmOut(kg>0&&rp>0?kg*(1+rp/30):0);}}
+  else if(i==='tool'){S.modal[f]=el.value;if(S.modal.tab==='rm'){const o=$('#rmOut'),kg=+S.modal.kg||0,rp=Math.min(15,+S.modal.reps||0);if(o)o.innerHTML=rmOut(kg>0&&rp>0?kg*rmF(rp):0);}}
   else if(i==='csv'){const file=el.files&&el.files[0];if(!file)return;const rd=new FileReader();rd.onload=()=>{S.m2.csvText=String(rd.result);S.m2.csv=csvPlan(S.m2.csvText,false);renderModal();};rd.readAsText(file);}
   else if(i==='csvLbs'){S.m2.csv=csvPlan(S.m2.csvText||'',el.checked);S.m2.csv.lbs=el.checked;renderModal();}
   else if(i==='cmdq'){S.modal.q=el.value;S.modal.i=0;const l=$('#cmdList');if(l)l.innerHTML=cmdList(S.modal);}

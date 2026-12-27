@@ -2,15 +2,16 @@
 Actualizado el 27/12/2026. Si hacés un cambio, actualizá esta hoja en la misma vuelta. Las reglas están en `CLAUDE.md` y el detalle por versión en `PLAN.md`.
 
 ## Hoy
-- **Publicada:** v129 en https://swole-app.github.io/swole/, desde el repo swole-app/swole (27/12/2026, con el OK de Juan: "swole publícala si y q diga v 125"). Se muestra como "versión 125"; por dentro sigue la cuenta, porque la etiqueta v125 ya es de otra.
+- **Publicada:** v130 en https://swole-app.github.io/swole/, desde el repo swole-app/swole (27/12/2026, con el OK de Juan: "Ta pero a partir de ahí no cambiamos nada del código, así sunimos" y "Arreglá el 1RM"). Se muestra como "versión 125"; por dentro sigue la cuenta, porque la etiqueta v125 ya es de otra.
 - **Mudanza:** los mails y los links ya llevan a la página nueva (comprobado el 27/12). La vieja, https://laburodigital.github.io/swole/, sigue prendida en la v125 y no se apaga.
 - **Muñecos:** los dibujados de siempre en los 154 ejercicios. El robot 3D salió de la app.
 - **Copia para probar sin tocar datos reales** (solo la ve Juan): https://claude.ai/artifact/Sv8oZZJsTLKi99UpPuLfW5. Se arma con `tools/pantallas/copia.js`.
+- **Código congelado** desde la v130 (pedido de Juan, 27/12): no se toca nada sin que él lo pida.
 - **Regla vigente:** nada de funciones nuevas hasta tener 5 testers reales.
 - **Sigue** (pedido de Juan, 27/12): mejorar los muñecos y la foto de comida, que es poco precisa: una hamburguesa salió "hamburguesa más pancho" y hay un solo tipo, sin variantes con o sin lechuga, tomate, etc.
 
 ## Ramas
-- `main`: lo publicado. Etiquetas `v121` a `v129`.
+- `main`: lo publicado. Etiquetas `v121` a `v130`.
 - `munecos-robot`: todo el robot, en pausa. Tiene el robot en 6 ejercicios de la app y, en `taller-robot/`, 13 poses más. Primero hay que ver los Reels de técnica de cada ejercicio. Cómo retomarlo: `taller-robot/LEEME.md`, en esa rama. El maniquí original (`xbot.glb`) está en el repo `swole-3d` y no va en este.
 
 ## Volver atrás, si algo no gusta
@@ -23,6 +24,7 @@ En `main`: `git revert --no-edit v124..v125` (saca las animaciones), `v123..v125
 - **Mandar otro:** uno por minuto. Código mal y código vencido dan el mismo aviso, porque Supabase no los distingue.
 - **Si el celu cierra la app al ir al mail,** al volver sigue en el código (`swole.cod`: mail y hora, nunca la contraseña ni el código).
 - **Los mails (`supabase/mails/`) llevan el código y ningún link.** Van a Supabase justo después de publicar la v130, no antes: la v129 no tiene dónde escribir el código. El largo en Supabase tiene que ser 6 y el vencimiento, una hora.
+- **1RM:** con 1 repetición da el peso levantado (100 × 1 = 100; antes 103,3). Con 2 o más, igual. Una sola cuenta, `rmF` en `js/datos.js`. Lo controla `tests/v130-1rm.test.js`.
 - Los links de mails viejos siguen andando (`fromLink`).
 - Lo controlan `tests/v130.test.js` y `tools/pantallas/cuenta.js` (recorrido tocando la pantalla).
 

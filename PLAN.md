@@ -1,12 +1,12 @@
 # Swole — Plan
-Última actualización: 2026-12-27 · Etapa actual: 4 (v128 publicada). Regla: nada de funciones nuevas hasta tener testers reales
+Última actualización: 2026-12-27 · Etapa actual: 4 (v130 publicada). Regla: nada de funciones nuevas hasta tener testers reales
 
 ## Visión
 App web instalable (PWA) en español rioplatense para entrenar (gym o calistenia) y saber qué tan fuerte sos: registrás entrenos y tus marcas se convierten en un rango de Bronce a Élite comparado con gente de tu sexo, edad y peso. Además: rutinas generadas, nutrición, árbol de calistenia, amigos y rankings. Público: gente que entrena, sobre todo adolescentes y jóvenes que hacen deporte.
 
 **Terminado para la versión actual (v1 "pública"):** la PWA funciona entera en un Android y un iPhone reales (entreno en vivo, niveles, nutrición, sync, sin conexión), hay pruebas automáticas que cubren niveles, sync y generador, la sync no puede borrar historiales, y hay términos/privacidad aptos para menores. Las tiendas (Play / App Store) son la versión siguiente.
 
-Publicada en https://swole-app.github.io/swole/ · versión v128 (2026-12-27) · repo swole-app/swole (main).
+Publicada en https://swole-app.github.io/swole/ · versión v130 (2026-12-27) · repo swole-app/swole (main).
 
 ## Estado
 **Hecho y probado en el preview (casi nada en celu real desde v60):**

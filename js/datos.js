@@ -321,13 +321,15 @@ function sexF(s,reg){const u=reg==='u';if(s==='m')return 1;if(s==='f')return u?.
 const REP_CAE={dips:[45,.585]},caeDe=ex=>REP_CAE[ex.id]||[30,.609];
 const repEf=(ex,r)=>{const [a,k]=caeDe(ex);return r<=a?r:a+(r-a)*k;};
 const repDe=(ex,x)=>{const [a,k]=caeDe(ex);return x<=a?x:a+(x-a)/k;};
+/* cuánto más que el peso levantado es tu 1RM (Epley). Con 1 repetición ya es tu máximo: da el peso justo, no un 3 % más */
+const rmF=r=>r<=1?1:1+r/30;
 function e1(ex,kg,reps){
   if(ex.time)return Math.max(0,+reps||0); /* tiempo: el récord son los segundos */
   if(ex.sk){const bw=db.profile&&db.profile.weight||75;return Math.max(0,(+reps||0)*(1+Math.max(0,+kg||0)/bw));} /* calistenia: reps, y el lastre suma */
   const bw=db.profile?db.profile.weight:70;
   const load=(ex.bw||0)*bw+(+kg||0);
   const r=ex.bw?repEf(ex,+reps||0):Math.min(+reps||0,15);
-  return r>0?load*(1+r/30):0;
+  return r>0?load*rmF(r):0;
 }
 /* La fuerza no crece igual que el peso corporal: crece aprox. con el peso elevado a 2/3 (escala alométrica,
    la idea detrás de las fórmulas de las federaciones). Las tablas están pensadas para 75 kg: a 60 kg te piden
@@ -450,8 +452,8 @@ function bestTxt(ex,b){return ex.sk||ex.time?'mejor: '+Math.round(b.e)+unitOf(ex
 function equiv(ex,e){
   const bw=db.profile.weight;
   if(ex.bw){
-    const base=ex.bw*bw,n=Math.ceil(repDe(ex,30*(e/base-1))-1e-9),kg=kgUp(e/(1+5/30)-base)+' kg extra × 5';
-    if(n>=1&&n<=25)return n+' repeticiones con tu peso';
+    const base=ex.bw*bw,n=e<=base+1e-9?1:Math.max(2,Math.ceil(repDe(ex,30*(e/base-1))-1e-9)),kg=kgUp(e/(1+5/30)-base)+' kg extra × 5';
+    if(n<=25)return n+(n===1?' repetición':' repeticiones')+' con tu peso';
     return n<=300?n+' repeticiones o '+kg:kg+' repeticiones';
   }
   return kgUp(e/(1+5/30))+' kg'+(ex.ph?' por mancuerna':'')+' × 5 repeticiones';
