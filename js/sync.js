@@ -177,15 +177,17 @@ const Sync=(()=>{
     codPend=()=>{try{const c=JSON.parse(localStorage.getItem(CK)||'null');return c&&/^(signup|recovery)$/.test(c.para)&&c.email&&Date.now()-c.t<HORA?c:null;}catch(e){return null;}},
     codPone=c=>{try{c?localStorage.setItem(CK,JSON.stringify(c)):localStorage.removeItem(CK);}catch(e){}};
   /* a esperar el código. seg: cuánto falta para poder pedir otro (Supabase deja uno por minuto) */
+  const aca=d=>!!S.m2&&S.m2.d===d;
   function aCodigo(d,para,seg){
+    if(!aca(d))return; /* la cerró o cambió de mail mientras se mandaba */
     Object.assign(d,{mode:'code',para,code:'',err:null,ver:null,pw:'',pw2:'',cur:'',probado:'',espera:Date.now()+seg*1000});
-    codPone({para,email:d.email,t:Date.now()});
+    codPone({para,email:d.email,t:Date.now(),espera:d.espera,unconf:!!d.unconf});
   }
   /* al abrir la app con un código pendiente, vuelve a esa pantalla (una vez que la cerrás, no insiste) */
   function codVuelve(){
     const c=codPend();if(!c){codPone(null);return false;}
     if(S.m2||db.active||c.para==='signup'&&sess||/access_token|error_description/.test(location.hash))return false;
-    S.m2={t:'login',d:{email:c.email,mode:'code',para:c.para,code:'',pw:'',busy:false,espera:c.t+6e4}};render();return true;
+    S.m2={t:'login',d:{email:c.email,mode:'code',para:c.para,code:'',pw:'',busy:false,unconf:!!c.unconf,espera:c.espera||c.t+6e4}};render();return true;
   }
   const mandaCodigo=(para,email)=>para==='signup'?req('/auth/v1/resend',{method:'POST',body:{type:'signup',email}}):req('/auth/v1/recover',{method:'POST',body:{email}});
   /* "esperá N segundos": ya se había mandado uno recién */
@@ -196,25 +198,30 @@ const Sync=(()=>{
     const code=String(d.code||'').replace(/\D/g,'');
     if(code.length!==6)return mal(d,'code','Son 6 números');
     d.err=null;d.probado=code;d.busy=true;renderModal();
-    const sigo=()=>!!S.m2&&S.m2.d===d;
     try{
       const j=await req('/auth/v1/verify',{method:'POST',body:{type:d.para,email:d.email,token:code}});
       if(!j||!j.access_token)throw new Error('');
-      codPone(null);d.busy=false;
-      if(!sigo()){if(d.para==='signup')toast('Cuenta confirmada: ya podés entrar');return;}
-      if(d.para==='signup'){setSess(j);return afterLogin(true);}
+      const c=codPend();if(!c||c.email===d.email)codPone(null);
+      d.busy=false;
+      if(!aca(d)){if(d.para==='signup')toast('Cuenta confirmada: ya podés entrar');return;}
+      if(d.para==='signup'){
+        /* si se había registrado antes con otra contraseña, Supabase deja la primera: queda la última que escribió (solo en memoria, nunca guardada) */
+        if(d.clave)await req('/auth/v1/user',{method:'PUT',body:{password:d.clave},headers:{Authorization:'Bearer '+j.access_token}}).catch(()=>{});
+        d.clave='';setSess(j);return afterLogin(true);
+      }
       /* recuperar: recién se entra cuando la contraseña nueva quedó guardada */
       d.ses=j;d.mode='newpw';d.code=d.pw=d.pw2='';renderModal();const i=document.getElementById('pw_pw');if(i)i.focus();
     }catch(e){
-      if(e instanceof TypeError||e.status===429||e.status>=500){d.busy=false;d.probado='';toast(authMsg(e));if(sigo())renderModal();return;}
+      if(e instanceof TypeError||e.status===429||e.status>=500){d.busy=false;d.probado='';toast(authMsg(e));if(aca(d))renderModal();return;}
+      d.code=''; /* vacío: si quedan los 6 malos, el nuevo se mezcla con ellos */
       mal(d,'code',e.status?authMsg({code:'otp_expired'}):authMsg(e));
     }
   }
   async function codeOtro(){
     const d=S.m2&&S.m2.d;if(!d||d.mode!=='code'||d.busy||d.espera>Date.now())return;
     d.busy='otro';d.err=null;renderModal();
-    try{await mandaCodigo(d.para,d.email);aCodigo(d,d.para,60);toast('Te mandamos otro código');}
-    catch(e){const n=faltan(e);if(n)d.espera=Date.now()+n*1000;toast(n?'Recién te mandamos uno: fijate en tu mail':authMsg(e));}
+    try{await mandaCodigo(d.para,d.email);if(!aca(d))return;aCodigo(d,d.para,60);toast('Te mandamos otro código');}
+    catch(e){if(!aca(d))return;const n=faltan(e);if(n)d.espera=Date.now()+n*1000;toast(n?'Recién te mandamos uno: fijate en tu mail':authMsg(e));}
     d.busy=false;if(S.m2&&S.m2.d===d)renderModal();
   }
   async function newpwGo(d){
@@ -278,7 +285,7 @@ const Sync=(()=>{
     try{
       if(d.mode==='in'){
         try{setSess(await req('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password:pw}}));}
-        catch(e){if(e.code!=='email_not_confirmed'&&!/not confirmed/i.test(e.message))throw e;aCodigo(d,'signup',0);d.unconf=true;d.busy=false;if(S.m2&&S.m2.d===d)renderModal();return;}
+        catch(e){if(e.code!=='email_not_confirmed'&&!/not confirmed/i.test(e.message))throw e;d.unconf=true;aCodigo(d,'signup',0);d.busy=false;if(S.m2&&S.m2.d===d)renderModal();return;}
         d.busy=false;return afterLogin();
       }
       if(d.mode==='up'){
@@ -287,11 +294,11 @@ const Sync=(()=>{
         saludSi();
         /* Supabase no avisa si el email ya existía: devuelve un usuario sin identidades */
         if(j&&Array.isArray(j.identities)&&!j.identities.length)throw Object.assign(new Error('x'),{code:'user_already_exists'});
-        d.unconf=false;aCodigo(d,'signup',60);
+        d.unconf=false;d.clave=pw;aCodigo(d,'signup',60);
       }else if(d.mode==='forgot'){
         await mandaCodigo('recovery',email);aCodigo(d,'recovery',60);
       }
-    }catch(e){const n=faltan(e);if(n&&d.mode!=='in'){aCodigo(d,d.mode==='up'?'signup':'recovery',n);toast('Recién te mandamos un código: usá ese');}else toast(authMsg(e));}
+    }catch(e){const n=faltan(e);if(n&&d.mode!=='in'){if(!aca(d))return;if(d.mode==='up')d.clave=pw;aCodigo(d,d.mode==='up'?'signup':'recovery',n);toast('Recién te mandamos un código. Si ya lo usaste, pedí otro en '+n+' s');}else toast(authMsg(e));}
     if(S.m2&&S.m2.d===d){d.busy=false;d.pw='';renderModal();if(d.mode==='code'){const i=document.getElementById('pw_code');if(i)i.focus();}}
   }
   /* queda anotado qué versión de la política aceptó y cuándo */

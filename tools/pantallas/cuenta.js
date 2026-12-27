@@ -15,10 +15,11 @@ ok('crear cuenta lleva al código con el cursor puesto',await modo()==='code'&&a
 ok('mandar otro espera',await p.locator('#codOtro').isDisabled());const t0=await p.locator('#codOtro').innerText();await ya(2200);ok('la cuenta baja sola',t0!==await p.locator('#codOtro').innerText(),t0);
 await p.locator('#pw_code').pressSequentially('99a99 99',{delay:60});await ya(800);ok('con 6 se comprueba solo, y lo avisa en el campo',/no va/.test(await p.locator('#pwe_code').innerText()),await modo());await foto('mal');
 ok('después de un error sigue el cursor en el campo',await foco()==='pw_code',await foco());
+await p.keyboard.type('12345',{delay:60});ok('después de uno malo, el teclado escribe de cero',await p.locator('#pw_code').inputValue()==='12345',await p.locator('#pw_code').inputValue());
 await p.locator('#pw_code').fill('123 45');ok('pegado con espacios queda en números',await p.locator('#pw_code').inputValue()==='12345');
 /* la app se cierra y se vuelve a abrir */
 await p.reload();await ya(1800);await ev(falso);ok('al volver a abrir sigue en el código',await modo()==='code',await modo());await foto('volver');
-await p.locator('#pw_code').fill('123456');await ya(1500);ok('con el bueno entra',await ev(()=>!!Sync.user()&&!S.m2),await modo());await foto('adentro');
+await p.locator('#pw_code').pressSequentially('999999',{delay:60});await ya(800);await p.keyboard.type('123456',{delay:60});await ya(1800);ok('con el bueno, escrito después de uno malo, entra',await ev(()=>!!Sync.user()&&!S.m2),await modo());await foto('adentro');
 /* desde Perfil, me olvidé la actual */
 await ev(()=>{S.modal=null;ACTIONS.passOpen();});await ya(700);await tap('[data-v=forgot]');ok('con cuenta abierta, el mail no se escribe',await p.locator('#modal2 input').count()===0);await foto('olvide');
 await tap('.btn.pri');await ya(500);ok('recuperar lleva al código',await modo()==='code');await p.locator('#pw_code').fill('123456');await ya(900);ok('pide la nueva con el cursor puesto',await modo()==='newpw'&&await foco()==='pw_pw',[await modo(),await foco()]);

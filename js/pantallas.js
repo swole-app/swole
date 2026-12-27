@@ -662,7 +662,7 @@ function loginHTML(d){
      '<button class="btn pri wide" data-a="loginGo"'+(d.busy===true?dis:d.busy?' disabled':'')+'>'+(d.busy===true?'Revisando…':su?'Confirmar mi cuenta':'Seguir')+'</button>'+
      '<button class="btn wide" id="codOtro" data-a="codeOtro"'+(d.busy||codFalta(d)?' disabled':'')+'>'+codOtroT(d)+'</button>'+
      '<p class="mut sm-t">Puede tardar un par de minutos. Si no lo ves, fijate en spam.</p>'+
-     '<p class="tc sm-t login-sw">'+(Sync.user()?'<button class="lnk" data-a="loginMode" data-v="chgpw">Volver</button>':'¿No es ese mail? <button class="lnk" data-a="loginMode" data-v="'+(su?'up':'forgot')+'">Cambiarlo</button>')+'</p>';}
+     '<p class="tc sm-t login-sw">'+(Sync.user()?'<button class="lnk" data-a="loginMode" data-v="chgpw">Volver</button>':'¿No es ese mail? <button class="lnk" data-a="loginMode" data-v="'+(d.unconf?'in':su?'up':'forgot')+'">Cambiarlo</button>')+'</p>';}
   if(d.mode==='forgot')return '<p class="mut sm-t">Te mandamos un código de 6 números por mail para elegir una contraseña nueva.</p>'+(Sync.user()?'<p>Va a <b class="cod-m">'+esc(d.email)+'</b></p>':em)+
    '<button class="btn pri wide" data-a="loginGo"'+dis+'>'+(d.busy?'Mandando…':'Mandarme el código')+'</button><button class="btn line wide" data-a="loginMode" data-v="'+(Sync.user()?'chgpw':'in')+'">Volver</button>';
   if(d.mode==='chgpw')return pw('Contraseña actual','cur','current-password','')+pw('Contraseña nueva','pw','new-password')+pw('Repetí la nueva','pw2','new-password','')+

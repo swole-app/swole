@@ -706,7 +706,8 @@ const ACTIONS={
   /* el ojito: cambia el campo en el lugar, así no se cierra el teclado ni se pierde lo escrito */
   verPw(v,el){const d=S.m2&&S.m2.d,i=document.getElementById('pw_'+v);if(!d||!i)return;const on=!(d.ver&&d.ver[v]);d.ver=Object.assign({},d.ver,{[v]:on});
     i.type=on?'text':'password';el.setAttribute('aria-pressed',on);el.innerHTML=ic(on?'eyeoff':'eye',22);},
-  loginMode(v){const d=S.m2.d;d.mode=v;d.pw=d.pw2=d.cur=d.code='';d.err=d.ver=null;d.unconf=false;Sync.codPone(null);renderModal();const i=document.querySelector('#modal2 input');if(i)i.focus();},
+  /* datos nuevos: si había un pedido en camino, su respuesta ya no toca esta pantalla */
+  loginMode(v){const o=S.m2.d;S.m2.d={email:o.email,ok:o.ok,salud:o.salud,mode:v,pw:'',busy:false};Sync.codPone(null);renderModal();const i=document.querySelector('#modal2 input');if(i)i.focus();},
   loginGo(){Sync.loginGo();},
   codeOtro(){Sync.codeOtro();},
   syncNow(){Sync.run(true);},

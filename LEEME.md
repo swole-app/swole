@@ -13,7 +13,7 @@ El proyecto se llama **swole**: https://supabase.com/dashboard/project/couuuvckp
 - **URL Configuration:** Site URL `https://swole-app.github.io/swole/` y Redirect URL `https://swole-app.github.io/swole/**`. Los emails de cuenta llevan un código de 6 números, no un link.
 - **Login:** email + contraseña. La cuenta queda lista al crearla ("Confirm email" está apagado en Supabase, verificado el 23/12/2026). Si se prende, la app pide un código de 6 números. "Me olvidé la contraseña" manda un código de 6 números y ahí se elige una nueva. Los dos mails están en `supabase/mails/`.
 
-**Lo que falta: el mail de "Me olvidé la contraseña".** Cualquiera puede crear su cuenta, pero el email que trae Supabase de fábrica **solo manda a los emails de tu organización**, así que a los demás no les llega el código para recuperar la contraseña. Se arregla conectando un servicio de email (por ejemplo Resend, gratis; pide un dominio propio) en Authentication → Emails → SMTP Settings. Después conviene volver a prender "Confirm email".
+**Mails de la cuenta.** Salen del Gmail de Swole (Authentication → Emails → SMTP Settings) y le llegan a cualquiera, con un tope de 30 por hora en total. Llevan un código de 6 números, sin link: las plantillas están en `supabase/mails/`. El largo del código en Supabase tiene que ser 6 (Sign In / Providers → Email → Email OTP length). Con "Confirm email" apagado, al crear la cuenta se entra directo y no se manda ningún mail.
 
 **Reportes y pedidos:** lo que mandan desde "Reportar un problema" y "Contacto y pedidos" queda en la tabla `swole_report` (Table Editor de Supabase, filtrá `kind = other`). No llega ningún aviso: hay que mirarla.
 

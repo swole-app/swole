@@ -76,5 +76,5 @@ test('Perfil: la cuenta es lo último, Cerrar sesión arriba de Eliminar, y dice
   assert.ok(h.indexOf('logoutAsk') > c && h.indexOf('delAccAsk') > h.indexOf('logoutAsk'));
   assert.equal(h.split('logoutAsk').length, 2);
   assert.match(h, /versión 126</);
-  assert.ok(!/v?12[6789]\b/.test(h));
+  assert.ok(!/v?1(2[789]|30)\b/.test(h));
 });
