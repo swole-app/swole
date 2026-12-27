@@ -1,16 +1,16 @@
 # Swole: dónde quedó
-Actualizado el 26/12/2026. Si hacés un cambio, actualizá esta hoja en la misma vuelta. Las reglas están en `CLAUDE.md` y el detalle por versión en `PLAN.md`.
+Actualizado el 27/12/2026. Si hacés un cambio, actualizá esta hoja en la misma vuelta. Las reglas están en `CLAUDE.md` y el detalle por versión en `PLAN.md`.
 
 ## Hoy
-- **Publicada:** v127 en https://swole-app.github.io/swole/, desde el repo swole-app/swole (26/12/2026, con el OK de Juan: "pásame la nueva con los arreglos nuevos así pruebo lo del mail"). Perfil muestra "versión 125".
+- **Publicada:** v128 en https://swole-app.github.io/swole/, desde el repo swole-app/swole (27/12/2026, con el OK de Juan: "si publícala pero q se llame v125"). Se muestra como "versión 125"; por dentro sigue la cuenta, porque la etiqueta v125 ya es de otra.
 - **Mudanza a medias:** la página vieja, https://laburodigital.github.io/swole/, sigue prendida en la v125 (repo LaburoDigital/swole) y no se apaga. Falta que Juan cambie las direcciones en Supabase: hasta entonces "Me olvidé la contraseña" lleva a la vieja. Pasos en `docs/mudanza.md`.
 - **Muñecos:** los dibujados de siempre en los 154 ejercicios. El robot 3D salió de la app.
 - **Copia para probar sin tocar datos reales** (solo la ve Juan): https://claude.ai/artifact/Sv8oZZJsTLKi99UpPuLfW5. Se arma con `tools/pantallas/copia.js`.
 - **Regla vigente:** nada de funciones nuevas hasta tener 5 testers reales.
-- **Sigue:** el primer video, que se arranca aparte.
+- **Sigue** (pedido de Juan, 27/12): mejorar los muñecos y la foto de comida, que es poco precisa: una hamburguesa salió "hamburguesa más pancho" y hay un solo tipo, sin variantes con o sin lechuga, tomate, etc.
 
 ## Ramas
-- `main`: lo publicado. Etiquetas `v121` a `v127`.
+- `main`: lo publicado. Etiquetas `v121` a `v128`.
 - `munecos-robot`: todo el robot, en pausa. Tiene el robot en 6 ejercicios de la app y, en `taller-robot/`, 13 poses más. Primero hay que ver los Reels de técnica de cada ejercicio. Cómo retomarlo: `taller-robot/LEEME.md`, en esa rama. El maniquí original (`xbot.glb`) está en el repo `swole-3d` y no va en este.
 
 ## Volver atrás, si algo no gusta

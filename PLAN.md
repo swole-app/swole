@@ -1,12 +1,12 @@
 # Swole — Plan
-Última actualización: 2026-12-26 · Etapa actual: 4 (v127 publicada). Regla: nada de funciones nuevas hasta tener testers reales
+Última actualización: 2026-12-27 · Etapa actual: 4 (v128 publicada). Regla: nada de funciones nuevas hasta tener testers reales
 
 ## Visión
 App web instalable (PWA) en español rioplatense para entrenar (gym o calistenia) y saber qué tan fuerte sos: registrás entrenos y tus marcas se convierten en un rango de Bronce a Élite comparado con gente de tu sexo, edad y peso. Además: rutinas generadas, nutrición, árbol de calistenia, amigos y rankings. Público: gente que entrena, sobre todo adolescentes y jóvenes que hacen deporte.
 
 **Terminado para la versión actual (v1 "pública"):** la PWA funciona entera en un Android y un iPhone reales (entreno en vivo, niveles, nutrición, sync, sin conexión), hay pruebas automáticas que cubren niveles, sync y generador, la sync no puede borrar historiales, y hay términos/privacidad aptos para menores. Las tiendas (Play / App Store) son la versión siguiente.
 
-Publicada en https://swole-app.github.io/swole/ · versión v127 (2026-12-26) · repo swole-app/swole (main).
+Publicada en https://swole-app.github.io/swole/ · versión v128 (2026-12-27) · repo swole-app/swole (main).
 
 ## Estado
 **Hecho y probado en el preview (casi nada en celu real desde v60):**
@@ -274,3 +274,4 @@ App Store (necesita Mac + cuenta Apple); widget de inicio; Apple Health y Google
 | 2026-12-25 | 4 (v125) | Publicada con el OK de Juan (incluye v123 y v124). Sale el robot 3D de la v121: los 154 ejercicios vuelven a los muñecos dibujados y todo lo del robot queda en la rama `munecos-robot` hasta ver los Reels de técnica. Orden: una sola línea en `main`, `recorrido.js` y `copia.js` en `tools/pantallas/`, documentos al día. |
 | 2026-12-26 | 4 (v126) | Mudanza a swole-app.github.io/swole con el OK de Juan ("Hoy, arreglá el nombre"). Nombres largos enteros en las imágenes para compartir. La página vieja queda prendida en la v125 |
 | 2026-12-26 | 4 (v127) | Cerrar sesión sube lo pendiente, limpia el celu y vuelve al inicio con el mail puesto. Cuenta al final de Perfil. Se muestra "versión 125". OK de Juan: "pásame la nueva con los arreglos nuevos así pruebo lo del mail". |
+| 2026-12-27 | 4 (v128) | Cambiar contraseña desde Perfil, ojito en las contraseñas, arreglo de la sesión que revivía al cerrarla y plantillas de mail nuevas. Se muestra "versión 125". OK de Juan: "si publícala pero q se llame v125". |
