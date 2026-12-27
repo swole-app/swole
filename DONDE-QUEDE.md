@@ -16,6 +16,13 @@ Actualizado el 26/12/2026. Si hacés un cambio, actualizá esta hoja en la misma
 ## Volver atrás, si algo no gusta
 En `main`: `git revert --no-edit v124..v125` (saca las animaciones), `v123..v125` (deja los colores y vuelve a los niveles de antes) o `v122..v125` (vuelve al look de la v122). Las tres están probadas y no chocan, pero **traen de vuelta el robot en 6 ejercicios**, porque esas versiones lo tenían: si no se quiere, hay que sacarlo otra vez (mirar qué toca el commit "Sale el robot"). Después `node tools/version.js` con el número que sigue, `npm test`, commit y push. El número siempre sube: si no, los celulares se quedan con lo guardado. Los datos de la gente no se pierden.
 
+## Qué trae la v128 (cambiar contraseña)
+- **Perfil → Cuenta → Cambiar contraseña:** actual, nueva y repetir (`passOpen`, modo `chgpw` de `loginHTML`, `passGo` en `js/sync.js`). Primero entra con la actual; si está mal, no cambia nada. El error sale abajo del campo. Supabase cierra la sesión en los otros dispositivos.
+- **Ojito** para ver lo escrito en todas las contraseñas (`verPw`): cambia el campo sin redibujar.
+- **Arreglado:** una renovación de sesión que volvía tarde podía dejarte conectado después de cerrar sesión (`token()`).
+- **Mails:** `supabase/mails/recuperar.html` y `confirmar.html`. No se aplican solos: se pegan en Supabase → Authentication → Emails. El asunto es el `<title>` de cada uno.
+- Lo controla `tests/v128.test.js`.
+
 ## Qué trae la v127 (cerrar sesión)
 - **Cerrar sesión** (`logoutGo`): sube lo que falte (`Sync.flush`), y recién con todo en la nube limpia el celu y vuelve al inicio con el mail puesto (`swole.mail`). Sin conexión o con error no cierra, para no perder nada. Con un entreno en curso, tampoco.
 - **Fotos, videos y comidas aprendidas** viven solo en el celu: no se borran. Quedan a nombre de la cuenta (`Aparte`, clave `swole.aparte`) y vuelven cuando esa cuenta entra. Otra cuenta no las ve.

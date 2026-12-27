@@ -694,7 +694,11 @@ const ACTIONS={
   welLogin(){if(!S.modal||S.modal.t!=='onb')ACTIONS.startOnb();ACTIONS.loginOpen();},
   startOnb(){warmPhotos();S.modal={t:'onb',step:db.settings.welcomed&&(Sync.user()||!Sync.mail())?ONB_SLIDES.length:0,d:{sex:'m',goal:'recomp',sports:[],nick:''}};render();},
   loginOpen(v){S.m2={t:'login',d:{email:(Sync.user()||{}).email||Sync.mail(),pw:'',mode:v==='up'?'up':'in',busy:false}};render();},
-  loginMode(v){const d=S.m2.d;d.mode=v;d.pw='';renderModal();const i=document.querySelector('#modal2 input');if(i)i.focus();},
+  passOpen(){const u=Sync.user();if(!u)return ACTIONS.loginOpen();S.m2={t:'login',d:{email:u.email,cur:'',pw:'',pw2:'',mode:'chgpw',busy:false}};render();},
+  /* el ojito: cambia el campo en el lugar, así no se cierra el teclado ni se pierde lo escrito */
+  verPw(v,el){const d=S.m2&&S.m2.d,i=document.getElementById('pw_'+v);if(!d||!i)return;const on=!(d.ver&&d.ver[v]);d.ver=Object.assign({},d.ver,{[v]:on});
+    i.type=on?'text':'password';el.setAttribute('aria-pressed',on);el.innerHTML=ic(on?'eyeoff':'eye',22);},
+  loginMode(v){const d=S.m2.d;d.mode=v;d.pw=d.pw2=d.cur='';d.err=d.ver=null;renderModal();const i=document.querySelector('#modal2 input');if(i)i.focus();},
   loginGo(){Sync.loginGo();},
   loginResend(){const d=S.m2.d;d.mode='resend';Sync.loginGo().then(()=>{if(S.m2&&S.m2.d===d&&d.mode==='resend'){d.mode='in';renderModal();}});},
   syncNow(){Sync.run(true);},

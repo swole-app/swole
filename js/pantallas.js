@@ -641,17 +641,23 @@ function accountHTML(){
 }
 /* lo último de Perfil: salir y, abajo, eliminar */
 function salirCard(){
-  return Sync.user()?'<div class="card" id="salirCard"><h3>Cuenta</h3><button class="btn wide" data-a="logoutAsk">Cerrar sesión</button><button class="btn wide bad line" data-a="delAccAsk">Eliminar mi cuenta</button></div>':'';
+  return Sync.user()?'<div class="card" id="salirCard"><h3>Cuenta</h3><button class="btn wide" data-a="passOpen">Cambiar contraseña</button><button class="btn wide" data-a="logoutAsk">Cerrar sesión</button><button class="btn wide bad line" data-a="delAccAsk">Eliminar mi cuenta</button></div>':'';
 }
 function agoTxt(t){if(!t)return '';const s=Math.round((Date.now()-t)/1000);if(s<60)return 'recién';if(s<3600)return 'hace '+Math.round(s/60)+' min';if(s<86400)return 'hace '+Math.round(s/3600)+' h';return 'el '+shortDate(t);}
-const LOGIN_T={in:'Entrar',up:'Crear cuenta',forgot:'Recuperar contraseña',newpw:'Contraseña nueva',sent:'Revisá tu email'};
+const LOGIN_T={in:'Entrar',up:'Crear cuenta',forgot:'Recuperar contraseña',newpw:'Contraseña nueva',chgpw:'Cambiar contraseña',sent:'Revisá tu email'};
 function loginHTML(d){
   const dis=d.busy?' disabled aria-busy="true"':'';
   const em='<label class="field">Email<input type="email" inputmode="email" autocomplete="email" value="'+esc(d.email)+'" data-i="d" data-f="email" placeholder="vos@ejemplo.com"></label>';
-  const pw=(lbl,f,ac)=>'<label class="field">'+lbl+'<input type="password" autocomplete="'+ac+'" value="'+esc(d[f]||'')+'" data-i="d" data-f="'+f+'" placeholder="Mínimo 6 caracteres"></label>';
-  if(d.mode==='sent')return '<p>'+esc(d.msg||'')+'</p><p class="mut sm-t">Si no lo ves en un par de minutos, fijate en spam.</p><button class="btn pri wide" data-a="loginMode" data-v="in">Ya está, entrar</button>';
+  /* cada contraseña con su ojito (verPw, sin redibujar) y su error abajo */
+  const pw=(lbl,f,ac,ph)=>{const v=!!(d.ver&&d.ver[f]),er=d.err&&d.err.f===f?d.err.t:'';
+    return '<div class="field"><label for="pw_'+f+'">'+lbl+'</label><div class="pwf"><input id="pw_'+f+'" type="'+(v?'text':'password')+'" autocomplete="'+ac+'" autocapitalize="none" autocorrect="off" spellcheck="false" value="'+esc(d[f]||'')+'" data-i="d" data-f="'+f+'" placeholder="'+(ph==null?'Mínimo 6 caracteres':ph)+'"'+(er?' aria-invalid="true" aria-describedby="pwe_'+f+'"':'')+'>'+
+     '<button type="button" class="pwo" data-a="verPw" data-v="'+f+'" aria-pressed="'+v+'" aria-label="Mostrar '+lbl.toLowerCase()+'">'+ic(v?'eyeoff':'eye',22)+'</button></div>'+(er?'<small class="pwe" id="pwe_'+f+'" role="alert">'+esc(er)+'</small>':'')+'</div>';};
+  if(d.mode==='sent')return '<p>'+esc(d.msg||'')+'</p><p class="mut sm-t">Si no lo ves en un par de minutos, fijate en spam.</p><button class="btn pri wide" data-a="'+(Sync.user()?'close" data-v="m2">Listo':'loginMode" data-v="in">Ya está, entrar')+'</button>';
   if(d.mode==='forgot')return '<p class="mut sm-t">Te mando un link para elegir una contraseña nueva.</p>'+em+
-   '<button class="btn pri wide" data-a="loginGo"'+dis+'>'+(d.busy?'Mandando…':'Mandarme el link')+'</button><button class="btn line wide" data-a="loginMode" data-v="in">Volver</button>';
+   '<button class="btn pri wide" data-a="loginGo"'+dis+'>'+(d.busy?'Mandando…':'Mandarme el link')+'</button><button class="btn line wide" data-a="loginMode" data-v="'+(Sync.user()?'chgpw':'in')+'">Volver</button>';
+  if(d.mode==='chgpw')return pw('Contraseña actual','cur','current-password','')+pw('Contraseña nueva','pw','new-password')+pw('Repetí la nueva','pw2','new-password','')+
+   '<p class="mut sm-t">Si usás Swole en otro dispositivo, ahí vas a tener que entrar de nuevo.</p>'+
+   '<button class="btn pri wide" data-a="loginGo"'+dis+'>'+(d.busy?'Guardando…':'Guardar contraseña')+'</button><button class="btn line wide" data-a="loginMode" data-v="forgot">Me olvidé la actual</button>';
   if(d.mode==='newpw')return '<p class="mut sm-t">Elegí tu contraseña nueva para <b>'+esc(d.email)+'</b>.</p>'+pw('Contraseña nueva','pw','new-password')+
    '<button class="btn pri wide" data-a="loginGo"'+dis+'>'+(d.busy?'Guardando…':'Guardar contraseña')+'</button>';
   const up=d.mode==='up';

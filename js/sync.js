@@ -84,9 +84,12 @@ const Sync=(()=>{
     if(!sess)throw Object.assign(new Error('Sin sesión'),{status:401});
     if(sess.expires_at*1000-60000>Date.now())return sess.access_token;
     if(!refreshing)refreshing=(async()=>{
+      const s0=sess;
       try{
-        try{setSess(await req('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:sess.refresh_token}}));}
+        /* si mientras tanto cerraste sesión o entraste de nuevo, lo que vuelve es viejo y no se guarda */
+        try{const j=await req('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:s0.refresh_token}});if(sess===s0)setSess(j);}
         catch(e){
+          if(sess!==s0)return;
           /* otra pestaña puede haber renovado la sesión: la releo y pruebo de nuevo */
           let s2=null;try{s2=JSON.parse(localStorage.getItem(AK)||'null');}catch(_){}
           if(s2&&s2.refresh_token!==sess.refresh_token&&s2.expires_at*1000-60000>Date.now()){sess=s2;return;}
@@ -96,6 +99,7 @@ const Sync=(()=>{
       }finally{refreshing=null;}
     })();
     await refreshing;
+    if(!sess)throw Object.assign(new Error('Sin sesión'),{status:401});
     return sess.access_token;
   }
   const typing=()=>document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
@@ -168,8 +172,38 @@ const Sync=(()=>{
     if(e instanceof TypeError)return 'Sin conexión a internet';
     return m||'Algo falló';
   }
+  /* cambiar la contraseña desde Perfil: primero se comprueba la actual entrando con ella */
+  async function passGo(d){
+    const mal=(f,t)=>{d.busy=false;d.err={f,t};if(S.m2&&S.m2.d===d){renderModal();const i=document.getElementById('pw_'+f);if(i)i.focus();}else toast('No se cambió la contraseña: '+t);};
+    const cur=d.cur||'',pw=d.pw||'',uid=sess&&sess.user.id;
+    if(!uid)return toast('Tu sesión venció: volvé a entrar');
+    if(!cur)return mal('cur','Escribí tu contraseña actual');
+    if(pw.length<6)return mal('pw','Tiene que tener al menos 6 caracteres');
+    if(pw===cur)return mal('pw','Elegí una distinta a la actual');
+    if(pw!==d.pw2)return mal('pw2',d.pw2?'No coincide con la nueva':'Escribí de nuevo la contraseña nueva');
+    d.err=null;d.busy=true;renderModal();
+    let ok=false;
+    try{
+      if(refreshing)await refreshing;
+      const j=await req('/auth/v1/token?grant_type=password',{method:'POST',body:{email:sess.user.email,password:cur}});
+      ok=true;
+      /* cerraste sesión mientras tanto: no se toca nada */
+      if(!sess||sess.user.id!==uid)return;
+      setSess(j);
+      await req('/auth/v1/user',{method:'PUT',auth:true,body:{password:pw,current_password:cur}});
+      if(S.m2&&S.m2.d===d)S.m2=null;
+      toast('Listo, contraseña cambiada');render();
+    }catch(e){
+      if(!sess){d.busy=false;toast('Tu sesión venció: volvé a entrar');if(S.m2&&S.m2.d===d)ACTIONS.loginMode('in');return;}
+      if(!ok&&e.code==='invalid_credentials')return mal('cur','Esa no es tu contraseña actual');
+      if(e.code==='weak_password')return mal('pw',pw.length<8?'Es muy fácil: probá con una más larga':'Es muy fácil de adivinar: probá con otra');
+      if(e.code==='same_password')return mal('pw','Elegí una distinta a la actual');
+      toast(authMsg(e));d.busy=false;if(S.m2&&S.m2.d===d)renderModal();
+    }
+  }
   async function loginGo(){
     const d=S.m2&&S.m2.d;if(!d||d.busy)return;
+    if(d.mode==='chgpw')return passGo(d);
     const email=(d.email||'').trim().toLowerCase(),pw=d.pw||'';
     if(d.mode!=='newpw'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return toast('Revisá el email');
     if(d.mode==='up'&&tooYoung())return toast('Para crear una cuenta tenés que tener '+MIN_AGE+' años o más. Podés seguir usando Swole en este dispositivo sin cuenta.');
