@@ -13,7 +13,7 @@ Actualizado el 27/12/2026. Si hacés un cambio, actualizá esta hoja en la misma
 ## v131, sin publicar (rama `v131-tutorial`)
 - **Pedido de Juan (27/12):** "el tutorial es espantoso y ni te aparece al principio, quiero q te aparezca y q esté bueno, animado, entendible, explicando las zonas, q scrolle". Falta su OK a lo que vea. Después el código vuelve a quedar congelado.
 - **Por qué no aparecía:** se fijaba una sola vez, 1,6 s después de abrir, y un usuario nuevo a esa altura está en la bienvenida.
-- **Ahora** (`js/tour.js`, entero nuevo): 10 pasos que se deslizan; arriba, un celu en miniatura con las pantallas de verdad y datos de ejemplo. Sale una vez, al final de la bienvenida, a quien no tiene entrenos (`Tour.toca`). Quien ya entrenó lo ve desde Perfil → Ver el tutorial.
+- **Ahora** (`js/tour.js`, entero nuevo): 10 pasos que se deslizan; arriba, un celu en miniatura con las pantallas de verdad y datos de ejemplo. Sale una vez, cuando alguien nuevo ya vio su plan y entra a la app (`Tour.toca`; `tourPend` guarda que falta). Cada pantalla se arma recién cuando se usa, para no trabar celus lentos. Pasó revisor y se corrigió: 656 + 1 pruebas, recorrido y casos en Edge y en el motor de Safari sin fallas. Falta probarlo en un iPhone real. Quien ya entrenó lo ve desde Perfil → Ver el tutorial.
 - Las pantallas se dibujan cambiando `db` un instante; no guarda nada y vuelve siempre (`tests/v131.test.js`).
 - En pantallas anchas, mientras está abierto, la hoja de estilos se comporta como en un celu (`comoCelu`).
 

@@ -277,4 +277,4 @@ App Store (necesita Mac + cuenta Apple); widget de inicio; Apple Health y Google
 | 2026-12-27 | 4 (v128) | Cambiar contraseña desde Perfil, ojito en las contraseñas, arreglo de la sesión que revivía al cerrarla y plantillas de mail nuevas. Se muestra "versión 125". OK de Juan: "si publícala pero q se llame v125". |
 | 2026-12-27 | 4 (v129) | Cartel para instalar, "Sin equipo" sin banco ni paralelas, la bienvenida pregunta con qué entrenás, arreglo del que creaba cuenta y quedaba sin rutinas, permiso aparte de datos de salud. Se muestra "versión 125". Publicada con el OK de Juan. |
 | 2026-12-27 | 4 (v130) | Código de 6 números en vez de link para confirmar la cuenta y recuperar la contraseña, y contraseña nueva dos veces. Se muestra "versión 126". Falta el OK de Juan para publicar. |
-| 2026-12-27 | 4 (v131) | Tutorial nuevo, animado y que aparece solo al terminar la bienvenida (pedido de Juan). Se muestra "versión 125". Falta el OK de Juan para publicar. |
+| 2026-12-27 | 4 (v131) | Tutorial nuevo, animado y que aparece solo al entrar a la app después de ver el plan (pedido de Juan). Se muestra "versión 125". Falta el OK de Juan para publicar. |
