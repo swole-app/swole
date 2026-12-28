@@ -1,24 +1,24 @@
 # Swole: dónde quedó
-Actualizado el 27/12/2026. Si hacés un cambio, actualizá esta hoja en la misma vuelta. Las reglas están en `CLAUDE.md` y el detalle por versión en `PLAN.md`.
+Actualizado el 28/12/2026. Si hacés un cambio, actualizá esta hoja en la misma vuelta. Las reglas están en `CLAUDE.md` y el detalle por versión en `PLAN.md`.
 
 ## Hoy
-- **Publicada:** v130 en https://swole-app.github.io/swole/, desde el repo swole-app/swole (27/12/2026, con el OK de Juan: "Ta pero a partir de ahí no cambiamos nada del código, así sunimos" y "Arreglá el 1RM"). Se muestra como "versión 125"; por dentro sigue la cuenta, porque la etiqueta v125 ya es de otra.
+- **Publicada:** v131 en https://swole-app.github.io/swole/, desde el repo swole-app/swole (28/12/2026, con el OK de Juan: "Publicá el tutorial"). Se muestra como "versión 125"; por dentro sigue la cuenta, porque la etiqueta v125 ya es de otra.
 - **Mudanza:** los mails y los links ya llevan a la página nueva (comprobado el 27/12). La vieja, https://laburodigital.github.io/swole/, sigue prendida en la v125 y no se apaga.
 - **Muñecos:** los dibujados de siempre en los 154 ejercicios. El robot 3D salió de la app.
 - **Copia para probar sin tocar datos reales** (solo la ve Juan): https://claude.ai/artifact/Sv8oZZJsTLKi99UpPuLfW5. Se arma con `tools/pantallas/copia.js`.
-- **Código congelado** desde la v130 (pedido de Juan, 27/12): no se toca nada sin que él lo pida.
+- **Código congelado** desde la v131 (pedido de Juan, 27/12, con el tutorial como última excepción): no se toca nada sin que él lo pida.
 - **Regla vigente:** nada de funciones nuevas hasta tener 5 testers reales.
 - **Sigue** (pedido de Juan, 27/12): mejorar los muñecos y la foto de comida, que es poco precisa: una hamburguesa salió "hamburguesa más pancho" y hay un solo tipo, sin variantes con o sin lechuga, tomate, etc.
 
-## v131, sin publicar (rama `v131-tutorial`)
-- **Pedido de Juan (27/12):** "el tutorial es espantoso y ni te aparece al principio, quiero q te aparezca y q esté bueno, animado, entendible, explicando las zonas, q scrolle". Falta su OK a lo que vea. Después el código vuelve a quedar congelado.
+## Qué trae la v131 (tutorial nuevo)
+- **Pedido de Juan (27/12):** "el tutorial es espantoso y ni te aparece al principio, quiero q te aparezca y q esté bueno, animado, entendible, explicando las zonas, q scrolle".
 - **Por qué no aparecía:** se fijaba una sola vez, 1,6 s después de abrir, y un usuario nuevo a esa altura está en la bienvenida.
-- **Ahora** (`js/tour.js`, entero nuevo): 10 pasos que se deslizan; arriba, un celu en miniatura con las pantallas de verdad y datos de ejemplo. Sale una vez, cuando alguien nuevo ya vio su plan y entra a la app (`Tour.toca`; `tourPend` guarda que falta). Cada pantalla se arma recién cuando se usa, para no trabar celus lentos. Pasó revisor y se corrigió: 656 + 1 pruebas, recorrido y casos en Edge y en el motor de Safari sin fallas. Falta probarlo en un iPhone real. Quien ya entrenó lo ve desde Perfil → Ver el tutorial.
+- **Ahora** (`js/tour.js`, entero nuevo): 10 pasos que se deslizan; arriba, un celu en miniatura con las pantallas de verdad y datos de ejemplo. Sale una vez, cuando alguien nuevo ya vio su plan y entra a la app (`Tour.toca`; `tourPend` guarda que falta). Cada pantalla se arma recién cuando se usa, para no trabar celus lentos. Pasó revisor y se corrigió: 656 + 1 pruebas, recorrido y casos en Edge y en el motor de Safari sin fallas. Si se abre con un link de rutina compartida, no la tapa: sale la próxima vez. Falta probarlo en un iPhone real. Quien ya entrenó lo ve desde Perfil → Ver el tutorial.
 - Las pantallas se dibujan cambiando `db` un instante; no guarda nada y vuelve siempre (`tests/v131.test.js`).
 - En pantallas anchas, mientras está abierto, la hoja de estilos se comporta como en un celu (`comoCelu`).
 
 ## Ramas
-- `main`: lo publicado. Etiquetas `v121` a `v130`.
+- `main`: lo publicado. Etiquetas `v121` a `v131`.
 - `munecos-robot`: todo el robot, en pausa. Tiene el robot en 6 ejercicios de la app y, en `taller-robot/`, 13 poses más. Primero hay que ver los Reels de técnica de cada ejercicio. Cómo retomarlo: `taller-robot/LEEME.md`, en esa rama. El maniquí original (`xbot.glb`) está en el repo `swole-3d` y no va en este.
 
 ## Volver atrás, si algo no gusta

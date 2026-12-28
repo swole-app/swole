@@ -1,12 +1,12 @@
 # Swole — Plan
-Última actualización: 2026-12-27 · Etapa actual: 4 (v130 publicada). Regla: nada de funciones nuevas hasta tener testers reales
+Última actualización: 2026-12-28 · Etapa actual: 4 (v131 publicada). Regla: nada de funciones nuevas hasta tener testers reales
 
 ## Visión
 App web instalable (PWA) en español rioplatense para entrenar (gym o calistenia) y saber qué tan fuerte sos: registrás entrenos y tus marcas se convierten en un rango de Bronce a Élite comparado con gente de tu sexo, edad y peso. Además: rutinas generadas, nutrición, árbol de calistenia, amigos y rankings. Público: gente que entrena, sobre todo adolescentes y jóvenes que hacen deporte.
 
 **Terminado para la versión actual (v1 "pública"):** la PWA funciona entera en un Android y un iPhone reales (entreno en vivo, niveles, nutrición, sync, sin conexión), hay pruebas automáticas que cubren niveles, sync y generador, la sync no puede borrar historiales, y hay términos/privacidad aptos para menores. Las tiendas (Play / App Store) son la versión siguiente.
 
-Publicada en https://swole-app.github.io/swole/ · versión v130 (2026-12-27) · repo swole-app/swole (main).
+Publicada en https://swole-app.github.io/swole/ · versión v131 (2026-12-28) · repo swole-app/swole (main).
 
 ## Estado
 **Hecho y probado en el preview (casi nada en celu real desde v60):**
@@ -277,4 +277,4 @@ App Store (necesita Mac + cuenta Apple); widget de inicio; Apple Health y Google
 | 2026-12-27 | 4 (v128) | Cambiar contraseña desde Perfil, ojito en las contraseñas, arreglo de la sesión que revivía al cerrarla y plantillas de mail nuevas. Se muestra "versión 125". OK de Juan: "si publícala pero q se llame v125". |
 | 2026-12-27 | 4 (v129) | Cartel para instalar, "Sin equipo" sin banco ni paralelas, la bienvenida pregunta con qué entrenás, arreglo del que creaba cuenta y quedaba sin rutinas, permiso aparte de datos de salud. Se muestra "versión 125". Publicada con el OK de Juan. |
 | 2026-12-27 | 4 (v130) | Código de 6 números en vez de link para confirmar la cuenta y recuperar la contraseña, y contraseña nueva dos veces. Se muestra "versión 126". Falta el OK de Juan para publicar. |
-| 2026-12-27 | 4 (v131) | Tutorial nuevo, animado y que aparece solo al entrar a la app después de ver el plan (pedido de Juan). Se muestra "versión 125". Falta el OK de Juan para publicar. |
+| 2026-12-27 | 4 (v131) | Tutorial nuevo, animado y que aparece solo al entrar a la app después de ver el plan (pedido de Juan). Se muestra "versión 125". Publicada el 2026-12-28 con su OK. La prueba de velocidad del 3D falla a veces en su compu por picos sueltos, igual que en la v130 (1 de 5 en las dos). |
