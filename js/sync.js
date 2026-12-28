@@ -376,9 +376,9 @@ try{const q=new URLSearchParams(location.search),c=q.get('amigo');if(c&&/^[A-Za-
 if(Social.on())Social.load().then(()=>{if(S.tab==='inicio'&&!S.modal)render();}).catch(()=>{});
 /* si los datos se borraron de este dispositivo pero hay sesión, se recuperan de la nube */
 if(Sync.user())traePropio(Sync.user().id);
-if(Sync.user())Sync.run(false).then(()=>{if(db.profile&&S.modal&&S.modal.t==='profile'&&!S.modal.d.age){S.modal=null;render();}
+if(Sync.user())Tour.nube(false),Sync.run(false).then(()=>{if(db.profile&&S.modal&&S.modal.t==='profile'&&!S.modal.d.age){S.modal=null;render();}
   /* cuentas de antes de la política 2: se avisa y se pide el permiso */
-  if(Sync.user()&&db.profile&&!db.settings.salud&&!S.m2&&!S.modal&&!S.sessOpen&&!db.active){S.m2={t:'legal'};render();}});
+  if(Sync.user()&&db.profile&&!db.settings.salud&&!S.m2&&!S.modal&&!S.sessOpen&&!db.active){S.m2={t:'legal'};render();}}).catch(()=>{}).then(()=>Tour.nube(true));
 /* Pide al navegador que no borre los datos (Safari los borra si la web no se usa por un tiempo) */
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
 /* App instalable y offline */

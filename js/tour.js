@@ -2,7 +2,7 @@
 /* ============ Tutorial (v131) ============
    Arriba, un celu en miniatura con las pantallas de verdad, dibujadas por la app con datos de ejemplo (una cuenta nueva está vacía y no
    habría nada que mostrar). Abajo, los pasos: se deslizan con el dedo o con Siguiente, y el celu va solo a la zona, la marca y la toca.
-   Aparece solo una vez, a quien todavía no registró ningún entreno (Tour.auto, desde syncLayers), y queda en Perfil → Ver el tutorial.
+   Aparece solo una vez, cuando alguien nuevo ya vio su plan y entra a la app (Tour.auto, desde syncLayers), y queda en Perfil → Ver el tutorial.
    Paso: v = pantalla, q = qué marcar, t = qué toca el dedo, f = qué pasa al tocarlo, z = zona, i = ícono, h = título, p = texto. */
 const Tour=(()=>{
   const PASOS=[
@@ -67,41 +67,47 @@ const Tour=(()=>{
 
   /* ---- abrir y cerrar ---- */
   const calmo=()=>calmMotion();
+  let cerrando=null;
   function start(){
-    if(st)return;let V;
+    if(st)return;if(cerrando)cerrando();let V;
     try{V=pantallas();}catch(e){console.error(e);db.settings.tourSeen=1;save();return toast('No se pudo abrir el tutorial');}
     const n=PASOS.length,c=document.createElement('div');c.id='tour';c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');c.setAttribute('aria-label','Tutorial de Swole');c.tabIndex=-1;
-    c.innerHTML='<div class="tu-sc">'+PASOS.map((s,i)=>'<section class="tu-p"'+(i?' aria-hidden="true"':'')+'><div class="tu-t">'+(s.z?'<span class="tu-z">'+ic(s.i,16)+s.z+'</span>':'')+'<h2>'+s.h+'</h2><p>'+s.p+'</p></div></section>').join('')+'</div>'+
+    c.innerHTML='<p class="tu-voz" aria-live="polite"></p><div class="tu-sc">'+PASOS.map((s,i)=>'<section class="tu-p"'+(i?' aria-hidden="true"':'')+'><div class="tu-t">'+(s.z?'<span class="tu-z">'+ic(s.i,16)+s.z+'</span>':'')+'<h2>'+s.h+'</h2><p>'+s.p+'</p></div></section>').join('')+'</div>'+
       '<div class="tu-top"><div class="tu-bar" role="progressbar" aria-label="Avance" aria-valuemin="1" aria-valuemax="'+n+'" aria-valuenow="1"><i></i></div><button class="tu-x" data-a="tourEnd">Saltar</button></div>'+
       '<div class="tu-esc" aria-hidden="true"><div class="tu-cel"><div class="tu-app"><div class="cab tu-cab"></div><div class="tu-vs">'+ORDEN.map(k=>'<div class="tu-v" data-p="'+k+'"><div class="tu-c"></div></div>').join('')+'</div>'+
         '<div class="nav tu-nav"></div><div class="tu-desc">'+ic('timer',20)+'<b>Descanso</b><span>1:30</span></div><div class="tu-menu"></div><div class="tu-foco"></div><div class="tu-dedo"></div></div></div></div>'+
       '<div class="tu-pie"><button class="ib" data-a="tourPrev" aria-label="Anterior">'+ic('up',20)+'</button><button class="btn pri" data-a="tourNext">Siguiente</button></div>';
-    ORDEN.forEach(k=>c.querySelector('[data-p="'+k+'"] .tu-c').append(...quieta(V[k]).childNodes));
     const cab=quieta(document.querySelector('#cab .top').outerHTML);cab.querySelector('.avatar')?.parentNode.replaceChildren(...quieta(V.avatar).childNodes);cab.querySelector('.notif-b')?.remove();
     c.querySelector('.tu-cab').append(...cab.childNodes);
     c.querySelector('.tu-nav').append(...quieta(document.getElementById('nav').innerHTML).childNodes);
     c.querySelector('.tu-menu').append(...quieta(V.menu).childNodes);
     c.querySelector('.tu-esc').toggleAttribute('inert',true);
     const era=comoCelu();if(era.length)c.classList.add('ya');document.body.appendChild(c);
-    st={c,era,i:-1,dest:0,t:[],foco:document.activeElement,atras:[...document.body.children].filter(e=>e!==c&&e.id!=='toast'&&!e.hasAttribute('inert')&&!/^(SCRIPT|STYLE)$/.test(e.tagName))};
+    st={c,V,era,i:-1,dest:0,t:[],foco:document.activeElement,atras:[...document.body.children].filter(e=>e!==c&&e.id!=='toast'&&!e.hasAttribute('inert')&&!/^(SCRIPT|STYLE)$/.test(e.tagName))};
     st.atras.forEach(e=>e.setAttribute('inert',''));
-    c.querySelector('.tu-sc').addEventListener('scroll',alDeslizar,{passive:true});
+    c.querySelector('.tu-sc').addEventListener('scroll',alDeslizar,{passive:true});c.addEventListener('wheel',rueda,{passive:false});
     mide();paso(0,true);syncLayers();void c.offsetWidth;c.classList.add('on');c.focus({preventScroll:true});
   }
   function end(){
-    if(!st)return;const{c,foco,atras,t,era}=st;t.forEach(clearTimeout);st=null;db.settings.tourSeen=1;save();
-    atras.forEach(e=>e.removeAttribute('inert'));era.forEach(([r,m])=>{r.media.mediaText=m;});
-    if(calmo()||era.length)c.remove();else{c.classList.remove('on');c.setAttribute('inert','');setTimeout(()=>c.remove(),260);}
-    if(foco&&foco.isConnected&&foco.focus)try{foco.focus({preventScroll:true});}catch(e){}
+    if(!st)return;const{c,foco,atras,t,era}=st;t.forEach(clearTimeout);st=null;db.settings.tourSeen=1;delete db.settings.tourPend;save();
+    era.forEach(([r,m])=>{r.media.mediaText=m;});c.classList.remove('on');
+    /* ya no se ve, pero sigue tragando los toques un momento: un toque de más en Empezar no aprieta lo que quedó atrás */
+    const tm=setTimeout(()=>cerrando&&cerrando(),380);
+    cerrando=()=>{clearTimeout(tm);cerrando=null;atras.forEach(e=>e.removeAttribute('inert'));c.remove();if(foco&&foco.isConnected&&foco.focus)try{foco.focus({preventScroll:true});}catch(e){}};
     syncLayers();
   }
-  /* una sola vez, apenas no haya nada adelante: al final de la bienvenida (cuando ya está armado el plan) o en la app */
-  const toca=()=>!st&&!!db.profile&&!db.settings.tourSeen&&!db.logs.length&&!db.active&&!S.m2&&!S.picker&&(!S.modal||S.modal.t==='onb'&&S.modal.step===ONB_N-1&&!!S.modal.planned);
+  /* una sola vez, apenas no haya nada adelante. El plan recién armado se ve primero, sin nada encima: ahí solo se anota (tourPend) que
+     falta el tutorial, y sale al entrar a la app, aunque antes haya hecho un entreno. No sale si se abrió con un link que lleva a otra
+     cosa, ni antes de que la nube conteste (puede ser alguien que ya entrena y cambió de celu) */
+  const conLink=/[?&](go|rutina|amigo)=/.test(location.search)||/access_token/.test(location.hash);let hayNube=true,esp=0;
+  const toca=()=>!st&&!conLink&&hayNube&&!!db.profile&&!db.settings.tourSeen&&(!db.logs.length||!!db.settings.tourPend)&&!db.active&&!S.m2&&!S.picker&&!S.modal;
   function auto(){
-    if(!toca())return;
-    const s=document.getElementById('splash');if(s&&!s.hidden&&s.isConnected&&!s.classList.contains('out')){setTimeout(auto,300);return;}
-    start();
+    const m=S.modal;if(m&&m.t==='onb'&&m.step===ONB_N-1&&m.planned&&!db.settings.tourSeen&&!db.settings.tourPend){db.settings.tourPend=1;saveSoon();}
+    if(esp||!toca())return;
+    /* un respiro: primero se pinta la app */
+    esp=setTimeout(()=>{esp=0;if(!toca())return;const s=document.getElementById('splash');if(s&&!s.hidden&&s.isConnected&&!s.classList.contains('out'))return auto();start();},350);
   }
+  const nube=v=>{hayNube=v;if(v)auto();};
 
   /* ---- deslizar ---- */
   const sc=()=>st.c.querySelector('.tu-sc');
@@ -113,12 +119,22 @@ const Tour=(()=>{
   /* varios toques seguidos avanzan de a uno aunque el deslizado anterior no haya llegado */
   let ult=0;const mueve=d=>{if(!st)return;const h=performance.now(),b=h-ult<450?st.dest:st.i;ult=h;ir(b+d);};
 
+  /* una muesca de la rueda es un paso; el envión de un trackpad no cuenta varias veces */
+  let rT=0,rM=0,rS=0;function rueda(e){if(!st||e.ctrlKey)return;e.preventDefault();const h=performance.now();if(h-rT>200)rS=0;rT=h;if(h-rM<450)return;rS+=e.deltaMode?e.deltaY*40:e.deltaY;if(Math.abs(rS)<40)return;rM=h;const d=Math.sign(rS);rS=0;mueve(d);}
+
   /* ---- el celu ---- */
+  /* cada pantalla se arma recién cuando hace falta: armar las seis juntas trababa los celus lentos. Vivas: la de ahora, la que se va y la que sigue */
+  const pant=k=>st.c.querySelector('.tu-v[data-p="'+k+'"]');
+  function viva(k){const e=pant(k);if(st.V[k]){e.querySelector('.tu-c').append(...quieta(st.V[k]).childNodes);st.V[k]='';}e.classList.add('viva');}
   /* el celu es más alto que su lugar: la cámara sube y baja hasta la parte que se explica. r: zona, en medidas de la app */
   function camara(r){const k=st.k,h=st.w/k,H=st.alto/k,m=8/k,y=r?clamp(r.h+40>h?r.y-20:r.y+r.h/2-h/2,-m,Math.max(-m,H-h+m)):-m,a=st.c.querySelector('.tu-cel');
     a.style.transform='translateY('+-y*k+'px)';a.style.setProperty('--fondo',Math.max(0,H-h-y)+'px');}
   function paso(i,ya){
     const s=PASOS[i],c=st.c,app=c.querySelector('.tu-app'),antes=st.i;st.i=i;if(performance.now()-ult>450)st.dest=i;st.t.forEach(clearTimeout);st.t=[];
+    viva(s.v);{const va=PASOS[antes]&&PASOS[antes].v,sg=PASOS[i+1]&&PASOS[i+1].v,c0=c;
+      c.querySelectorAll('.tu-v.viva').forEach(e=>{if(e.dataset.p!==s.v&&e.dataset.p!==va)e.classList.remove('viva');});
+      if(sg&&sg!==s.v)st.t.push(setTimeout(()=>{if(st&&st.c===c0&&st.i===i)viva(sg);},900));}
+    if(antes>=0)c.querySelector('.tu-voz').textContent=s.h+'. '+s.p;
     const luego=(ms,f)=>{if(calmo())f();else st.t.push(setTimeout(()=>{if(st&&st.i===i)f();},ms));};
     c.querySelectorAll('.tu-p').forEach((e,k)=>{e.classList.toggle('on',k===i);e.toggleAttribute('aria-hidden',k!==i);if(k!==i)e.setAttribute('aria-hidden','true');});
     c.querySelector('.tu-bar').setAttribute('aria-valuenow',i+1);
@@ -153,9 +169,9 @@ const Tour=(()=>{
       if(s.f==='hecha'){t.closest('.set').classList.add('done');c.querySelector('.tu-desc').classList.add('on');}
       if(s.f==='menu')luego(180,()=>{const mn=c.querySelector('.tu-menu');mn.classList.add('on');camara({y:mn.offsetTop,h:mn.offsetHeight});foco.classList.remove('on');dedo.classList.remove('on');});});
   }
-  addEventListener('resize',()=>{if(!st)return;mide();const i=st.i;const e=sc();e.scrollTop=(e.scrollHeight-e.clientHeight)*i/(PASOS.length-1);paso(i,true);});
+  addEventListener('resize',()=>{if(!st)return;if(innerWidth>=520&&!st.era.length)st.era=comoCelu();mide();const i=st.i;const e=sc();e.scrollTop=(e.scrollHeight-e.clientHeight)*i/(PASOS.length-1);paso(i,true);});
   document.addEventListener('keydown',e=>{if(!st)return;
     if(e.key==='Escape')end();else if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();mueve(1);}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();mueve(-1);}});
-  return{start,end,next:()=>mueve(1),prev:()=>mueve(-1),auto,on:()=>!!st,toca,pantallas,pasos:PASOS};
+  return{start,end,next:()=>mueve(1),prev:()=>mueve(-1),auto,nube,on:()=>!!st,toca,pantallas,pasos:PASOS};
 })();
 Object.assign(ACTIONS,{tourOpen(){Tour.start();},tourNext(){Tour.next();},tourPrev(){Tour.prev();},tourEnd(){Tour.end();}});

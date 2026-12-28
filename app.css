@@ -1385,6 +1385,7 @@ svg.chart{touch-action:pan-y;cursor:crosshair}
 /* ---- tutorial (v131): textos que se deslizan y arriba un celu con la app de verdad ---- */
 #tour{position:fixed;inset:0;z-index:300;background:var(--bg);color:var(--text);opacity:0;transition:opacity .25s ease;outline:0;overflow:hidden;--tu-top:calc(env(safe-area-inset-top,0px) + 56px);--tu-pie:calc(env(safe-area-inset-bottom,0px) + 80px);--tu-txt:172px;--tu-paso:calc(var(--tu-txt) + var(--tu-pie))}
 #tour.on{opacity:1}#tour.ya{transition:none}
+.tu-voz{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
 .tu-sc{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none}
 /* cada paso mide solo lo que ocupa su texto: con un deslizado corto ya pasa al otro (el de al lado queda tapado por el celu o el botón) */
 .tu-sc{scroll-padding-top:calc(100% - var(--tu-paso))}
@@ -1408,6 +1409,7 @@ svg.chart{touch-action:pan-y;cursor:crosshair}
 .tu-app .tu-cab{position:relative;inset:auto;flex:none;z-index:2;height:66px;padding-top:0;box-sizing:border-box}
 .tu-vs{position:relative;flex:1;min-height:0}
 .tu-v{position:absolute;inset:0;overflow:hidden;visibility:hidden;transition:transform .45s var(--e-mov),visibility 0s .45s}
+.tu-v:not(.viva)>.tu-c{display:none}
 .tu-v.on{visibility:visible;transition:transform .45s var(--e-mov),visibility 0s}
 .tu-v[data-p=sess] .tu-c{padding-left:0;padding-right:0}
 .tu-v[data-p=sess]{top:-66px;z-index:3;background:var(--bg)}
@@ -1431,6 +1433,8 @@ svg.chart{touch-action:pan-y;cursor:crosshair}
 .tu-pie{position:absolute;left:0;right:0;bottom:0;height:var(--tu-pie);padding:12px 20px calc(env(safe-area-inset-bottom,0px) + 14px);display:flex;gap:10px;align-items:center;justify-content:center;background:var(--bg);z-index:2;box-sizing:border-box}
 .tu-pie .btn{flex:1;min-height:54px;font-size:17px;max-width:420px}
 .tu-pie .ib{width:54px;height:54px;flex:none}.tu-pie .ib[hidden]{display:none}
+/* celu acostado: el celu a la izquierda y el texto a la derecha */
+@media (max-height:480px) and (min-width:560px) and (orientation:landscape){.tu-esc{top:10px;bottom:0;right:auto;width:44%}.tu-sc,.tu-top,.tu-pie{left:44%;max-width:none}.tu-top{padding-right:calc(env(safe-area-inset-right,0px) + 10px)}#tour{--tu-pie:74px}}
 html.calm #tour *{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){#tour *{animation:none!important;transition:none!important}}
 /* etiquetas que bajan de renglón sin pisarse */

@@ -819,6 +819,7 @@ document.addEventListener('change',e=>{
   if(el.dataset&&el.dataset.a==='act'&&db.profile){db.profile.activity=el.value==='auto'?'auto':+el.value;save();render();}
 });
 document.addEventListener('keydown',e=>{
+  if(typeof Tour!=='undefined'&&Tour.on())return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(S.modal&&S.modal.t==='cmd')closeLayer('modal');else if(!S.m2)ACTIONS.cmdOpen();return;}
   if(e.key==='/'&&!S.modal&&!S.m2&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){e.preventDefault();ACTIONS.cmdOpen();return;}
   if(S.modal&&S.modal.t==='cmd'&&!S.m2){

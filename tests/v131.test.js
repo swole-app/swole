@@ -27,12 +27,17 @@ test('aparece solo a quien todavía no entrenó, una vez y sin nada adelante', (
     ["S.modal={t:'recap',i:0}", 'S.modal=null'],
     ["S.modal={t:'onb',step:3,d:{}}", 'S.modal=null'],
     ["S.modal={t:'onb',step:ONB_N-1,d:{}}", 'S.modal=null'],
+    ["S.modal={t:'onb',step:ONB_N-1,planned:1,d:{}}", 'S.modal=null'],
+    ['Tour.nube(false)', 'Tour.nube(true)'],
   ]) {
     g(pone); assert.equal(toca(), false, pone);
     g(saca); assert.equal(toca(), true, saca);
   }
-  g("S.modal={t:'onb',step:ONB_N-1,planned:1,d:{}}");
-  assert.equal(toca(), true, 'en el final de la bienvenida, con el plan ya armado');
+  /* el plan recién armado se ve sin nada encima: queda anotado y sale después, aunque haga un entreno antes */
+  g("S.modal={t:'onb',step:ONB_N-1,planned:1,d:{}};Tour.auto()");
+  assert.equal(g('db.settings.tourPend'), 1);
+  g("S.modal=null;db.logs.push({id:'a',date:today(),entries:[]})");
+  assert.equal(toca(), true, 'después del plan y del primer entreno');
   g('S.modal=null;db.profile=null');
   assert.equal(toca(), false, 'sin perfil');
 });
